@@ -1,5 +1,6 @@
 // Public API da feature Identidade (FE-MOD-003).
 export { identidadePtBR } from './i18n/pt-BR'
+export { useSair } from './model/useAutenticacao'
 export { useMe } from './model/useConta'
 export { CadastroDoisFatores } from './ui/CadastroDoisFatores'
 export { DialogoElevacao } from './ui/DialogoElevacao'
