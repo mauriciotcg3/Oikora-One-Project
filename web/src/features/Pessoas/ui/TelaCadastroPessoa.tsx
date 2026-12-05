@@ -201,6 +201,6 @@ export function TelaCadastroPessoa(): ReactNode {
 }
 
 /** Mensagem do 422 vem como código da API; código conhecido vira texto, o resto pede para conferir o campo. */
-function mensagemCampo(mensagem: string, t: (chave: string, opcoes?: { defaultValue: string }) => string): string {
-  return t(`erros.codigos.${mensagem.replaceAll('.', '_')}`, { defaultValue: mensagem.includes(' ') ? mensagem : t('erros.validacao') })
+function mensagemCampo(mensagem: string, t: (chave: string, opcoes: { defaultValue: string }) => string): string {
+  return t(`erros.codigos.${mensagem.replaceAll('.', '_')}`, { defaultValue: mensagem.includes(' ') ? mensagem : t('erros.validacao', { defaultValue: '' }) })
 }
