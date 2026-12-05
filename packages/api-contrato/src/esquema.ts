@@ -77,9 +77,73 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["presentation.listaPessoas"];
         put?: never;
         post: operations["cadastroRapido.cadastrar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/avisos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["caixaAvisos.listar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/avisos/nao-lidos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["caixaAvisos.naoLidos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/avisos/lidos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["caixaAvisos.marcarTodos"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/avisos/{aviso}/lido": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["caixaAvisos.marcarLido"];
         delete?: never;
         options?: never;
         head?: never;
@@ -127,6 +191,22 @@ export interface paths {
         };
         get?: never;
         put: operations["conta.trocarSenha"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/acessos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["convites.acessos"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -214,6 +294,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/painel/novos-convertidos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["datasDaFe.novosConvertidos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/aniversarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["datasDaFe.aniversarios"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/pessoas/{pessoa}/conversao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["datasDaFe.registrarConversao"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/pessoas/{pessoa}/batismo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["datasDaFe.registrarBatismo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/descadastro": {
         parameters: {
             query?: never;
@@ -262,6 +406,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/painel/duplicados": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["duplicados.listar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/duplicados/nao-duplicados": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["duplicados.naoDuplicadas"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/mesclagens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["duplicados.mesclar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/mesclagens/{mesclagem}/desfazer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["duplicados.desfazer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/painel/elevacao": {
         parameters: {
             query?: never;
@@ -278,6 +486,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/painel/exportacoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["exportacoes.criar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/exportacoes/{exportacao}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["exportacoes.mostrar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/painel/pessoas/{pessoa}": {
         parameters: {
             query?: never;
@@ -288,7 +528,7 @@ export interface paths {
         get: operations["pessoas.mostrar"];
         put?: never;
         post?: never;
-        delete?: never;
+        delete: operations["lixeira.excluir"];
         options?: never;
         head?: never;
         patch: operations["ficha.editar"];
@@ -368,6 +608,38 @@ export interface paths {
         get?: never;
         put: operations["listas.editar"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/lixeira": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["lixeira.listar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/lixeira/{pessoa}/recuperar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["lixeira.recuperar"];
         delete?: never;
         options?: never;
         head?: never;
@@ -547,6 +819,38 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/conta/preferencias-aviso": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["preferenciasAviso.mostrar"];
+        put: operations["preferenciasAviso.definir"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/rascunhos/{tipo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["rascunhos.ler"];
+        put: operations["rascunhos.salvar"];
+        post?: never;
+        delete: operations["rascunhos.descartar"];
         options?: never;
         head?: never;
         patch?: never;
@@ -925,6 +1229,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/painel/avisos/whatsapp/oauth": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["whatsappNumero.autorizar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/avisos/whatsapp/oauth/retorno": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["whatsappNumero.retorno"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/avisos/whatsapp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["whatsappNumero.desligar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -943,7 +1295,7 @@ export interface components {
          * EventoAuditoria
          * @enum {string}
          */
-        EventoAuditoria: "pessoa.criada" | "pessoa.atualizada" | "pessoa.excluida" | "pessoa.recuperada" | "pessoa.purgada" | "pessoa.mesclada" | "pessoa.mesclagem_desfeita" | "pessoa.transferencia_solicitada" | "pessoa.transferencia_aprovada" | "pessoa.transferencia_recusada" | "pessoa.importacao_concluida" | "pessoa.importacao_desfeita" | "pessoas.lista_valor_criado" | "pessoas.lista_valor_atualizado" | "pessoas.obrigatorios_atualizados" | "exportacao.pedida" | "exportacao.concluida" | "exportacao.negada" | "acesso.convite_emitido" | "acesso.convite_revogado" | "acesso.concedido" | "acesso.revogado" | "autorizacao.papel_criado" | "autorizacao.papel_atualizado" | "autorizacao.atribuicao_concedida" | "autorizacao.atribuicao_revogada" | "authz.escalation_blocked" | "authz.last_admin_blocked" | "suporte.autorizacao_criada" | "suporte.autorizacao_revogada" | "suporte.autorizacao_expirada" | "auth.elevacao" | "authz.permission_requested" | "authz.permission_request_cancelled" | "authz.permission_request_approved" | "authz.permission_request_rejected" | "authz.permission_grant_revoked" | "authz.permission_grant_expired" | "organizacao.configurada" | "organizacao.igreja_criada" | "organizacao.igreja_atualizada";
+        EventoAuditoria: "pessoa.criada" | "pessoa.atualizada" | "pessoa.excluida" | "pessoa.recuperada" | "pessoa.purgada" | "pessoa.mesclada" | "pessoa.mesclagem_desfeita" | "pessoa.transferencia_solicitada" | "pessoa.transferencia_aprovada" | "pessoa.transferencia_recusada" | "pessoa.importacao_concluida" | "pessoa.importacao_desfeita" | "pessoas.lista_valor_criado" | "pessoas.lista_valor_atualizado" | "pessoas.obrigatorios_atualizados" | "exportacao.pedida" | "exportacao.concluida" | "exportacao.negada" | "avisos.whatsapp_numero_ligado" | "avisos.whatsapp_numero_desligado" | "acesso.convite_emitido" | "acesso.convite_revogado" | "acesso.concedido" | "acesso.revogado" | "autorizacao.papel_criado" | "autorizacao.papel_atualizado" | "autorizacao.atribuicao_concedida" | "autorizacao.atribuicao_revogada" | "authz.escalation_blocked" | "authz.last_admin_blocked" | "suporte.autorizacao_criada" | "suporte.autorizacao_revogada" | "suporte.autorizacao_expirada" | "auth.elevacao" | "authz.permission_requested" | "authz.permission_request_cancelled" | "authz.permission_request_approved" | "authz.permission_request_rejected" | "authz.permission_grant_revoked" | "authz.permission_grant_expired" | "organizacao.configurada" | "organizacao.igreja_criada" | "organizacao.igreja_atualizada";
         /** LoginRequest */
         LoginRequest: {
             identificador: string;
@@ -966,6 +1318,17 @@ export interface components {
          * @enum {string}
          */
         Situacao: "ativa" | "inativa";
+        /**
+         * TipoAviso
+         * @description Catálogo de tipos de aviso desta Spec (OIK-ADR-0008 §1, §12; plan.md §3.6). Códigos não passam por aqui: têm a via estreita da fila `codigos`. Cada tipo define categoria, obrigatoriedade, canais e ordem, janela diurna e reenvio pelo próximo canal (RN-21).
+         * @enum {string}
+         */
+        TipoAviso: "convite.painel" | "servico.transferencia_solicitada" | "servico.transferencia_decidida" | "servico.exportacao_pronta" | "servico.limite_whatsapp_alerta" | "servico.limite_whatsapp_atingido";
+        /**
+         * TipoJornada
+         * @enum {string}
+         */
+        TipoJornada: "conectar_whatsapp";
         /**
          * TipoRelacionamento
          * @description Tipos de relacionamento, lista fixa no código (U-24). Cada relação grava a inversa: "pai/mãe" de A para B é "filho(a)" de B para A. "Responsável legal ↔ dependente" liga a criança ao adulto que responde por ela (ASSUMPTION-005). "Outro" exige descrição.
@@ -1035,8 +1398,11 @@ export interface operations {
                 ate?: string;
                 evento?: components["schemas"]["EventoAuditoria"];
                 ator?: string;
+                igreja?: string;
                 alvo_tipo?: string;
                 alvo?: string;
+                busca?: string;
+                resultado?: "sucesso" | "falha";
                 pagina?: number;
                 por_pagina?: "25" | "50" | "100";
             };
@@ -1157,6 +1523,60 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "presentation.listaPessoas": {
+        parameters: {
+            query?: {
+                pagina?: number;
+                por_pagina?: "25" | "50" | "100";
+                ordem?: "nome" | "-nome" | "nascimento" | "-nascimento" | "entrada_em" | "-entrada_em" | "cadastro" | "-cadastro";
+                igreja?: string;
+                vinculo?: components["schemas"]["Vinculo"];
+                situacao?: components["schemas"]["Situacao"];
+                tipo_membro?: string;
+                funcao?: string;
+                ficha_incompleta?: boolean;
+                aniversariantes_mes?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                        meta: {
+                            pagina: number;
+                            por_pagina: number;
+                            total: number;
+                            criterio: {
+                                descricao: string;
+                                oficial: boolean;
+                                filtros: unknown[];
+                            };
+                        };
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "authz.denied";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "cadastroRapido.cadastrar": {
         parameters: {
             query?: never;
@@ -1193,6 +1613,117 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "caixaAvisos.listar": {
+        parameters: {
+            query?: {
+                pagina?: number;
+                por_pagina?: "25" | "50" | "100";
+                nao_lidos?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                        meta: {
+                            pagina: number;
+                            por_pagina: number;
+                            total: number;
+                            nao_lidos: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "caixaAvisos.naoLidos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        nao_lidos: number;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "caixaAvisos.marcarTodos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        marcados: number;
+                        /** @constant */
+                        nao_lidos: 0;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "caixaAvisos.marcarLido": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                aviso: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "aviso_nao_encontrado";
+                    };
+                };
+            };
         };
     };
     "conta.confirmarSenha": {
@@ -1354,6 +1885,39 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "convites.acessos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                        convites: unknown[];
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "authz.denied";
+                    };
+                };
+            };
+        };
+    };
     "convites.convidar": {
         parameters: {
             query?: never;
@@ -1513,6 +2077,166 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "datasDaFe.novosConvertidos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            [key: string]: unknown;
+                        }[];
+                        meta: {
+                            criterio: {
+                                /** @constant */
+                                categoria: "fe";
+                                novo_convertido: boolean;
+                                lixeira: boolean;
+                                /** @constant */
+                                alcance: "igrejas_autorizadas";
+                            };
+                        };
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "authz.denied";
+                    };
+                };
+            };
+        };
+    };
+    "datasDaFe.aniversarios": {
+        parameters: {
+            query?: {
+                periodo?: "dia" | "semana" | "mes";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            [key: string]: unknown;
+                        }[];
+                        meta: {
+                            criterio: {
+                                /** @constant */
+                                categoria: "fe";
+                                periodo: string | "mes";
+                                inicio: string;
+                                fim: string;
+                                fuso: string;
+                                lixeira: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "authz.denied";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "datasDaFe.registrarConversao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pessoa: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date */
+                    data: string;
+                    canal?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            alterados: unknown;
+                        };
+                    } | string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "datasDaFe.registrarBatismo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pessoa: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date */
+                    data: string;
+                    batizado_por?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            alterados: unknown;
+                        };
+                    } | string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "avisos.descadastro": {
         parameters: {
             query?: never;
@@ -1665,6 +2389,180 @@ export interface operations {
             };
         };
     };
+    "duplicados.listar": {
+        parameters: {
+            query?: {
+                pagina?: number;
+                por_pagina?: "25" | "50" | "100";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            pessoas: [
+                                {
+                                    uuid: string;
+                                    nome: string;
+                                    nascimento: string | null;
+                                    vinculo: string | null;
+                                    igreja: {
+                                        uuid: string;
+                                        nome: string;
+                                    } | null;
+                                },
+                                {
+                                    uuid: string;
+                                    nome: string;
+                                    nascimento: string | null;
+                                    vinculo: string | null;
+                                    igreja: {
+                                        uuid: string;
+                                        nome: string;
+                                    } | null;
+                                }
+                            ];
+                            criterios: string;
+                            meta: {
+                                acoes: [
+                                    "mesclar",
+                                    "nao_duplicadas"
+                                ] | string[];
+                            };
+                        }[];
+                        meta: {
+                            pagina: number;
+                            por_pagina: number;
+                            total: number;
+                            /** @constant */
+                            criterio: "Pares com nome completo e nascimento, CPF ou e-mail iguais (RN-23), fora da lixeira e sem os marcados como pessoas diferentes";
+                        };
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "authz.denied";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "duplicados.naoDuplicadas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    pessoa: string;
+                    /** Format: uuid */
+                    outra: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "duplicados.mesclar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    mantida: string;
+                    /** Format: uuid */
+                    absorvida: string;
+                    valores?: ("mantida" | "absorvida")[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "duplicados.desfazer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mesclagem: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     "presentation.elevacao": {
         parameters: {
             query?: never;
@@ -1721,6 +2619,121 @@ export interface operations {
                         codigo: "muitas_tentativas";
                         /** @constant */
                         message: "Muitas tentativas. Aguarde para tentar de novo.";
+                    };
+                };
+            };
+        };
+    };
+    "exportacoes.criar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    tipo: "pessoas" | "aniversarios" | "novos_convertidos";
+                    /** @enum {string} */
+                    formato: "xlsx" | "csv";
+                    filtro?: {
+                        /** Format: uuid */
+                        igreja?: string;
+                        vinculo?: components["schemas"]["Vinculo"];
+                        situacao?: components["schemas"]["Situacao"];
+                        /** Format: uuid */
+                        tipo_membro?: string;
+                        /** Format: uuid */
+                        funcao?: string;
+                        ficha_incompleta?: boolean;
+                        aniversariantes_mes?: number;
+                        mes?: number;
+                    };
+                    selecionados?: string[];
+                    categorias: ("gerais" | "contatos" | "fe")[];
+                };
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string | null;
+                            /** @constant */
+                            estado: "pendente";
+                        };
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "export.denied";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "exportacoes.mostrar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exportacao: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            tipo: string;
+                            formato: string;
+                            estado: string;
+                            contagem: string;
+                            expira_em: string;
+                            url: string | null;
+                            motivo_codigo: string;
+                        };
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "authz.denied";
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "exportacao.nao_encontrada";
                     };
                 };
             };
@@ -1798,6 +2811,37 @@ export interface operations {
                     };
                 };
             };
+        };
+    };
+    "lixeira.excluir": {
+        parameters: {
+            query: {
+                motivo: string;
+            };
+            header?: never;
+            path: {
+                pessoa: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: components["responses"]["ValidationException"];
         };
     };
     "ficha.editar": {
@@ -2080,6 +3124,75 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "lixeira.listar": {
+        parameters: {
+            query?: {
+                pagina?: number;
+                por_pagina?: "25" | "50" | "100";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                        meta: {
+                            pagina: number;
+                            por_pagina: number;
+                            total: number;
+                        };
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "authz.denied";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "lixeira.recuperar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pessoa: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     "me.mostrar": {
         parameters: {
             query?: never;
@@ -2347,17 +3460,6 @@ export interface operations {
                     };
                 };
             };
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @constant */
-                        codigo: "authz.denied";
-                    };
-                };
-            };
         };
     };
     "papeis.listar": {
@@ -2563,6 +3665,173 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "preferenciasAviso.mostrar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "preferenciasAviso.definir": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    tipo: components["schemas"]["TipoAviso"];
+                    /** @enum {string} */
+                    canal: "email" | "whatsapp";
+                    ligado: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "rascunhos.ler": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The tipo ID */
+                tipo: components["schemas"]["TipoJornada"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            tipo: string;
+                            etapa: string;
+                            dados: [
+                                unknown,
+                                unknown
+                            ];
+                            versao: number;
+                            atualizado_em: string;
+                            expira_em: string;
+                        } | null;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "rascunhos.salvar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The tipo ID */
+                tipo: components["schemas"]["TipoJornada"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    etapa: string;
+                    dados: (string | null)[];
+                    versao: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            tipo: string;
+                            etapa: string;
+                            dados: [
+                                unknown,
+                                unknown
+                            ];
+                            versao: number;
+                            atualizado_em: string;
+                            expira_em: string;
+                        };
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "rascunho_desatualizado";
+                        atual: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "rascunhos.descartar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The tipo ID */
+                tipo: components["schemas"]["TipoJornada"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "recuperacaoSenha.esqueci": {
@@ -3528,6 +4797,107 @@ export interface operations {
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "whatsappNumero.autorizar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            302: {
+                headers: {
+                    Location: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "authz.denied";
+                    };
+                };
+            };
+        };
+    };
+    "whatsappNumero.retorno": {
+        parameters: {
+            query: {
+                code: string;
+                state: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            waba_id: string;
+                            phone_number_id: string;
+                            nome_exibicao: string;
+                            /** @constant */
+                            estado: "ligado";
+                            templates: string[];
+                        };
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "authz.denied";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "whatsappNumero.desligar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "authz.denied";
+                    };
+                };
+            };
         };
     };
 }

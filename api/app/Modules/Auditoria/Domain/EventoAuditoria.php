@@ -22,6 +22,8 @@ enum EventoAuditoria: string
     case ExportacaoPedida = 'exportacao.pedida';
     case ExportacaoConcluida = 'exportacao.concluida';
     case ExportacaoNegada = 'exportacao.negada';
+    case WhatsappNumeroLigado = 'avisos.whatsapp_numero_ligado';
+    case WhatsappNumeroDesligado = 'avisos.whatsapp_numero_desligado';
     case ConviteEmitido = 'acesso.convite_emitido';
     case ConviteRevogado = 'acesso.convite_revogado';
     case AcessoConcedido = 'acesso.concedido';
@@ -52,7 +54,7 @@ enum EventoAuditoria: string
         return match ($this) {
             self::ExportacaoPedida, self::ExportacaoConcluida => ['filtro', 'categorias', 'contagem'],
             self::ExportacaoNegada => ['filtro', 'categorias', 'motivo_codigo'],
-            self::PessoaMesclada, self::PessoaMesclagemDesfeita => ['pessoa_origem_id', 'pessoa_destino_id'],
+            self::PessoaMesclada, self::PessoaMesclagemDesfeita => ['pessoa_origem_id', 'pessoa_destino_id', 'operacao_id', 'acesso_movido'],
             self::ImportacaoConcluida, self::ImportacaoDesfeita => ['importacao_id', 'contagem'],
             self::UltimoAdministradorBloqueado => ['motivo_codigo'],
             // Convite e acesso (OIK-ADR-0003 §5): papel e escopo concedidos; o contato da pessoa fica fora.
