@@ -2547,9 +2547,39 @@
                                         ]
                                     },
                                     "filtro": {
-                                        "type": "array",
-                                        "items": {
-                                            "type": "string"
+                                        "type": "object",
+                                        "properties": {
+                                            "igreja": {
+                                                "type": "string",
+                                                "format": "uuid"
+                                            },
+                                            "vinculo": {
+                                                "$ref": "#/components/schemas/Vinculo"
+                                            },
+                                            "situacao": {
+                                                "$ref": "#/components/schemas/Situacao"
+                                            },
+                                            "tipo_membro": {
+                                                "type": "string",
+                                                "format": "uuid"
+                                            },
+                                            "funcao": {
+                                                "type": "string",
+                                                "format": "uuid"
+                                            },
+                                            "ficha_incompleta": {
+                                                "type": "boolean"
+                                            },
+                                            "aniversariantes_mes": {
+                                                "type": "integer",
+                                                "minimum": 1,
+                                                "maximum": 12
+                                            },
+                                            "mes": {
+                                                "type": "integer",
+                                                "minimum": 1,
+                                                "maximum": 12
+                                            }
                                         }
                                     },
                                     "selecionados": {
