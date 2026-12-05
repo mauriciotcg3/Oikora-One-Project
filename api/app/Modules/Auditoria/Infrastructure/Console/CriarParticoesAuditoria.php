@@ -19,6 +19,12 @@ final class CriarParticoesAuditoria extends Command
         $primeiro = is_string($aPartirDe) && $aPartirDe !== ''
             ? Carbon::createFromFormat('!Y-m', $aPartirDe, 'UTC')
             : Carbon::now('UTC')->startOfMonth();
+
+        if ($primeiro === null) {
+            $this->error('Use --a-partir-de no formato AAAA-MM.');
+
+            return self::INVALID;
+        }
         $conexao = DB::connection('pgsql_dono');
 
         for ($indice = 0; $indice < $meses; $indice++) {
