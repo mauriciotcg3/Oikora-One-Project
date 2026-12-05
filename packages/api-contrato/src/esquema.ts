@@ -2039,6 +2039,18 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "convites.aceitar": {
@@ -2075,6 +2087,18 @@ export interface operations {
                 content?: never;
             };
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "datasDaFe.novosConvertidos": {
@@ -2252,6 +2276,18 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
             };
         };
     };
@@ -2941,7 +2977,9 @@ export interface operations {
                             url: string;
                             /** @constant */
                             metodo: "PUT";
-                            cabecalhos: string;
+                            cabecalhos: {
+                                [key: string]: string;
+                            } | string;
                             caminho: string;
                             expira_em: string;
                         };
@@ -4244,7 +4282,18 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: unknown[];
-                    } | string;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "authz.denied";
+                    };
                 };
             };
             422: components["responses"]["ValidationException"];
@@ -4762,6 +4811,18 @@ export interface operations {
                     };
                 };
             };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "webhook.receber": {
@@ -4797,6 +4858,18 @@ export interface operations {
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "whatsappNumero.autorizar": {
