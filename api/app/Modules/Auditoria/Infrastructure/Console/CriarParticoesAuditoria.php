@@ -8,17 +8,21 @@ use Illuminate\Support\Facades\DB;
 
 final class CriarParticoesAuditoria extends Command
 {
-    protected $signature = 'auditoria:criar-particoes {--meses=2}';
+    protected $signature = 'auditoria:criar-particoes {--meses=2} {--a-partir-de= : Mês inicial (AAAA-MM); padrão: o mês atual}';
 
     protected $description = 'Cria antecipadamente partições mensais da auditoria';
 
     public function handle(): int
     {
         $meses = max(1, (int) $this->option('meses'));
+        $aPartirDe = $this->option('a-partir-de');
+        $primeiro = is_string($aPartirDe) && $aPartirDe !== ''
+            ? Carbon::createFromFormat('!Y-m', $aPartirDe, 'UTC')
+            : Carbon::now('UTC')->startOfMonth();
         $conexao = DB::connection('pgsql_dono');
 
         for ($indice = 0; $indice < $meses; $indice++) {
-            $inicio = Carbon::now('UTC')->startOfMonth()->addMonths($indice);
+            $inicio = $primeiro->copy()->addMonths($indice);
             $fim = $inicio->copy()->addMonth();
             $nome = 'auditoria_'.$inicio->format('Ym');
             $limiteInferior = $inicio->format('Y-m-d H:i:sP');
