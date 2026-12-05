@@ -6,7 +6,9 @@ use Illuminate\Support\Carbon;
 beforeEach(function (): void {
     $this->org = criarOrganizacao('Datas da fé');
     $this->igreja = criarIgreja($this->org, 'Central');
-    $this->travelTo(Carbon::create(2026, 11, 25, 12, 0, 0, 'America/Sao_Paulo'));
+    $dia = Carbon::create(2026, 11, 25, 12, 0, 0, 'America/Sao_Paulo');
+    garantirParticaoDaAuditoria($dia);
+    $this->travelTo($dia);
 });
 
 it('lista novos convertidos no alcance sem expor a categoria de fé a quem não pode vê-la', function (): void {

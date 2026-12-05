@@ -9,7 +9,9 @@ beforeEach(function (): void {
     $this->org = criarOrganizacao('Lista');
     $this->x = criarIgreja($this->org, 'Igreja X');
     $this->y = criarIgreja($this->org, 'Igreja Y');
-    $this->travelTo(Carbon::create(2026, 11, 15, 12, 0, 0, 'America/Sao_Paulo'));
+    $dia = Carbon::create(2026, 11, 15, 12, 0, 0, 'America/Sao_Paulo');
+    garantirParticaoDaAuditoria($dia);
+    $this->travelTo($dia);
 });
 
 function itemDaLista(int $organizacaoId, string $lista, string $nome): int
