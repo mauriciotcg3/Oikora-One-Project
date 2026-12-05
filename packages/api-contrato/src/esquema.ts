@@ -2638,7 +2638,19 @@ export interface operations {
                     tipo: "pessoas" | "aniversarios" | "novos_convertidos";
                     /** @enum {string} */
                     formato: "xlsx" | "csv";
-                    filtro?: string[];
+                    filtro?: {
+                        /** Format: uuid */
+                        igreja?: string;
+                        vinculo?: components["schemas"]["Vinculo"];
+                        situacao?: components["schemas"]["Situacao"];
+                        /** Format: uuid */
+                        tipo_membro?: string;
+                        /** Format: uuid */
+                        funcao?: string;
+                        ficha_incompleta?: boolean;
+                        aniversariantes_mes?: number;
+                        mes?: number;
+                    };
                     selecionados?: string[];
                     categorias: ("gerais" | "contatos" | "fe")[];
                 };
