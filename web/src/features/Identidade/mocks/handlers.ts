@@ -36,6 +36,8 @@ export const handlersIdentidade = [
     )
   }),
 
+  http.post(`${API}/auth/logout`, () => new HttpResponse(null, { status: 204 })),
+
   http.post(`${API}/auth/2fa/enviar`, async ({ request }) => {
     const { canal } = (await request.json()) as { canal: 'email' | 'whatsapp' }
     canalAtual = canal

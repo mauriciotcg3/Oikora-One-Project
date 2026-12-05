@@ -91,3 +91,13 @@ export async function pedirRecuperacaoSenha(identificador: string): Promise<void
     throw motivoDe(erro, 'falha')
   }
 }
+
+/** Encerra a sessão. 401/419 significam que ela já tinha acabado: o resultado para quem sai é o mesmo. */
+export async function sair(): Promise<void> {
+  try {
+    await requisitar<unknown>('POST', '/auth/logout')
+  } catch (erro) {
+    if (erro instanceof ErroHttp && (erro.status === 401 || erro.status === 419)) return
+    throw erro
+  }
+}
