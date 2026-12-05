@@ -11,6 +11,8 @@ use App\Modules\Pessoas\Infrastructure\Pessoa;
 use App\Shared\Tenancy\Contracts\ResolvedorOrganizacaoAtiva;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -375,4 +377,13 @@ function ligarNumeroWhatsApp(int ...$organizacoes): void
                 : null;
         }
     });
+}
+
+/** A auditoria é particionada por mês: garante a partição do mês de um relógio congelado no passado. */
+function garantirParticaoDaAuditoria(Carbon $quando): void
+{
+    Artisan::call('auditoria:criar-particoes', [
+        '--a-partir-de' => $quando->copy()->utc()->format('Y-m'),
+        '--meses' => 1,
+    ]);
 }
