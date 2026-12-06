@@ -4,6 +4,8 @@ Este documento é o contrato prático da interface do painel. O MUI fornece os p
 
 Decisões de origem: [experiência da interface](../adr/0014-padrao-de-experiencia-da-interface.md), [frontend web](../adr/0006-frontend-web.md) e [rascunhos de jornada no servidor](../adr/0016-rascunhos-de-jornada-no-servidor.md).
 
+O [inventário de telas e conformidade](inventario-de-telas.md) é a linha de base verificável do padrão. Toda rota visível precisa declarar superfície, jornada, composição, estados, responsividade e situação. Um desvio só pode permanecer aberto quando registra a razão objetiva e a tarefa que o corrigirá; superfícies previstas, mas ainda não implementadas, ficam separadas das rotas atuais.
+
 ## Tokens e temas
 
 Use apenas o tema e os `tokens` exportados por `shared/ui`. As cores têm função semântica e nunca são a única forma de comunicar estado. Espaçamento, tipografia, raios e elevação vêm do tema; uma feature não cria um segundo sistema visual. Claro, escuro e preferência do sistema devem preservar contraste, foco visível e hierarquia.
@@ -54,3 +56,5 @@ Todo fluxo funciona por teclado, mantém ordem de foco previsível, associa rót
 ## Evolução do catálogo
 
 Um novo componente compartilhado precisa, na mesma mudança, de export público, exemplo real na galeria, descrição neste documento e teste de comportamento visível. Antes de promover uma composição de feature para `shared/ui`, confirme uso real em mais de uma feature e remova qualquer regra de domínio.
+
+Uma nova rota ou entrada visual também precisa atualizar o inventário na mesma mudança. A classificação `Conforme` exige evidência no contrato e nos testes aplicáveis; `Parcial` identifica adoção incompleta; `Desvio` identifica uma divergência objetiva. `Parcial` e `Desvio` sempre apontam para uma tarefa de correção, e a certificação final não pode encerrar enquanto alguma dessas situações permanecer sem correção ou exceção expressamente aprovada.
