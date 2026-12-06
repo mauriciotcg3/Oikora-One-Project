@@ -2,13 +2,24 @@ import { useTheme } from '@mui/material/styles'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import { lazy, Suspense, type ReactNode } from 'react'
 import { EstadoCarregando } from '../EstadoCarregando'
+import { EstadoErro } from '../EstadoErro'
+import { EstadoVazio } from '../EstadoVazio'
+import Box from '@mui/material/Box'
+import Typography from '@mui/material/Typography'
 import { ListaDeRegistros } from './ListaDeRegistros'
 
 export interface ColunaDaTabela<L> {
   chave: string
   rotulo: string
+  tipo?: 'texto' | 'numero' | 'data'
   valor: (linha: L) => ReactNode
 }
+
+export type EstadoDaListagem =
+  | { tipo: 'carregando'; texto: string }
+  | { tipo: 'atualizando'; texto: string }
+  | { tipo: 'vazio' | 'sem-resultados'; titulo: string; texto: string }
+  | { tipo: 'erro'; titulo: string; texto: string; rotuloTentar?: string; aoTentarDeNovo?: () => void }
 
 /** Paginação no servidor: a tabela só mostra a página recebida e avisa quando a pessoa troca. */
 export interface PaginacaoDaTabela {
@@ -68,6 +79,8 @@ export interface TabelaDeRegistrosProps<L extends { id: string; falha?: boolean 
   selecao?: SelecaoDaTabela<L>
   /** Texto mostrado enquanto o DataGrid carrega. */
   textoCarregando: string
+  /** Estado explícito da consulta. Sem ele, `paginacao.carregando` mantém a compatibilidade existente. */
+  estado?: EstadoDaListagem
 }
 
 // O DataGrid pesa; sai da entrada do painel e só baixa quando uma tela com tabela abre.
@@ -82,14 +95,44 @@ const GradeDeRegistros = lazy(() => import('./GradeDeRegistros')) as unknown as 
  * ou zoom de 200% a 400%) vira uma lista de cartões, sem rolagem horizontal (WCAG 1.4.10). Não busca
  * dados (FE-FLOW-001) e nunca pagina no navegador: recebe só a página atual e o total (OIK-ADR-0006 §6).
  */
-export function TabelaDeRegistros<L extends { id: string; falha?: boolean }>({ textoCarregando, ...props }: TabelaDeRegistrosProps<L>): ReactNode {
+export function TabelaDeRegistros<L extends { id: string; falha?: boolean }>({ textoCarregando, estado, ...props }: TabelaDeRegistrosProps<L>): ReactNode {
   const tema = useTheme()
   // `noSsr`: lê a largura já na primeira renderização, sem baixar o DataGrid à toa no celular.
   const estreita = useMediaQuery(tema.breakpoints.down('md'), { noSsr: true })
-  if (estreita) return <ListaDeRegistros {...props} />
+  const estadoAtual = estado ?? (props.paginacao.carregando
+    ? props.linhas.length > 0
+      ? { tipo: 'atualizando' as const, texto: textoCarregando }
+      : { tipo: 'carregando' as const, texto: textoCarregando }
+    : undefined)
+
+  if (estadoAtual?.tipo === 'carregando') {
+    return <Box role="region" aria-label={props.rotulo}><EstadoCarregando texto={estadoAtual.texto} /></Box>
+  }
+  if (estadoAtual?.tipo === 'erro') {
+    return (
+      <Box role="region" aria-label={props.rotulo}>
+        <EstadoErro titulo={estadoAtual.titulo} texto={estadoAtual.texto} rotuloTentar={estadoAtual.rotuloTentar} aoTentarDeNovo={estadoAtual.aoTentarDeNovo} />
+      </Box>
+    )
+  }
+  if (estadoAtual?.tipo === 'vazio' || estadoAtual?.tipo === 'sem-resultados') {
+    return <Box role="region" aria-label={props.rotulo}><EstadoVazio titulo={estadoAtual.titulo} texto={estadoAtual.texto} /></Box>
+  }
+
+  const conteudo = estreita ? (
+    <ListaDeRegistros {...props} />
+  ) : (
+    <Box role="region" aria-label={props.rotulo} tabIndex={0} sx={{ minWidth: 0, overflowX: 'auto' }}>
+      <Suspense fallback={<EstadoCarregando texto={textoCarregando} />}>
+        <GradeDeRegistros {...props} />
+      </Suspense>
+    </Box>
+  )
+
   return (
-    <Suspense fallback={<EstadoCarregando texto={textoCarregando} />}>
-      <GradeDeRegistros {...props} />
-    </Suspense>
+    <Box sx={{ display: 'grid', gap: 1, minWidth: 0 }}>
+      {estadoAtual?.tipo === 'atualizando' && <Typography role="status" aria-live="polite" variant="body2">{estadoAtual.texto}</Typography>}
+      {conteudo}
+    </Box>
   )
 }

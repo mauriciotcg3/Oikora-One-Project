@@ -30,8 +30,11 @@ Toda tela autenticada usa `PaginaDoPainel` e funciona de 320 px CSS (zoom de 400
 - `EstadoIndisponivel`: serviço temporariamente inacessível, distinguido de erro de validação.
 - `FiltrosNaUrl`: filtros validados e reproduzíveis; aplicar e limpar voltam à primeira página.
 - `PaginaDoPainel`: moldura da tela — título de nível 1, descrição, ações, link de volta e largura máxima.
+- `GrupoDeAcoes`: preserva a ordem principal/secundária declarada e faz reflow sem sobreposição em largura estreita.
 - `BotaoLink` e `LinkTexto`: navegação dentro do painel pelo `Link` do roteador (sem `href` cru, `window.location` ou `pushState`).
 - `TabelaDeRegistros`: tabela paginada no servidor, navegável por teclado; falha usa texto e ícone além da cor. Abaixo de 900 px vira lista de cartões com o rótulo de cada coluna; aceita seleção de linhas que sobrevive à troca de página e um texto curto visível no botão da linha (`textoAbrir`).
+- `IndicadorOperacional`: apresenta rótulo, valor ou indisponibilidade, critério, referência e ação sem conhecer domínio ou endpoint.
+- `RegiaoDePrioridades`: ordena prioridades recebidas e sempre comunica o nível por texto, não apenas por cor.
 - `JornadaGuiada`: valida cada etapa, preserva respostas ao voltar e confirma antes de concluir.
 
 Hooks e utilitários (`useFiltrosDaUrl`, `usePaginacaoDaUrl`, `lerFiltros`, `lerPaginacao`) sustentam esses componentes e não são elementos visuais.
@@ -42,7 +45,11 @@ Estados de carregamento, vazio, sucesso, aviso, erro e indisponibilidade devem o
 
 Filtros, página e tamanho da página vivem na URL. Dados remotos ficam no React Query; dados de formulário ficam no React Hook Form; seleção efêmera fica no componente. Não se cria estado global para conveniência.
 
-Tabelas consultam apenas a página visível. Uma linha abre detalhe por controle com nome acessível. Jornadas longas salvam rascunhos no servidor, nunca em local storage; conflito entre abas exige recarregar a versão atual, sem merge implícito.
+O vocabulário padrão de filtros é `Aplicar filtros` e `Limpar filtros`. Os filtros já aplicados aparecem identificados acima do formulário; aplicar por botão ou Enter cria uma entrada navegável no histórico e volta à primeira página, enquanto limpar remove apenas os filtros e a página, preservando ordenação e demais parâmetros da rota.
+
+Tabelas consultam apenas a página visível. `carregando`, `atualizando`, `vazio`, `sem resultados` e `erro` são estados distintos; atualizar preserva os registros já disponíveis. Colunas declaram o tipo `texto`, `numero` ou `data` para alinhamento consistente, conteúdo longo quebra dentro da célula e a região tabular tem nome e rolagem própria. Uma linha abre detalhe por controle textual com nome acessível. Jornadas longas salvam rascunhos no servidor, nunca em local storage; conflito entre abas exige recarregar a versão atual, sem merge implícito.
+
+Indicadores operacionais nunca convertem dado indisponível ou não autorizado em zero. Cada indicador explica o critério e a referência do valor e, quando acionável, leva ao trabalho correspondente. Prioridades preservam a ordem semântica recebida também em largura estreita e usam texto explícito (`alta`, `média`, `baixa`) além do tratamento visual.
 
 Todo fluxo funciona por teclado, mantém ordem de foco previsível, associa rótulos aos campos e não depende apenas de cor, posição ou ícone. Conteúdo originado de pessoas é renderizado como texto, sem HTML bruto.
 

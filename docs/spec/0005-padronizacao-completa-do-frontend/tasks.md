@@ -31,7 +31,7 @@ Convenções: aplicar TDD; não duplicar a fundação entregue por OIK-SPEC-0001
 - **Onda:** W2
 - **Depende de:** T-01
 - **Arquivos de saída:** `web/src/shared/ui/PaginaDoPainel/**`, `web/src/shared/ui/GrupoDeAcoes/**`, `web/src/shared/ui/index.ts`, `web/src/shared/ui/__tests__/paginaEAcoes.test.tsx`, `docs/ui/oikora-ui-standard.md`
-- **Status:** Pendente
+- **Status:** Codificada em W2 — página e ações responsivas com semântica coberta em 06/12/2026
 - **Detalhe:** [tasks/T-02.md](tasks/T-02.md)
 
 ## T-03 — Padronizar filtros e vocabulário de ações
@@ -39,7 +39,7 @@ Convenções: aplicar TDD; não duplicar a fundação entregue por OIK-SPEC-0001
 - **Onda:** W2
 - **Depende de:** T-02
 - **Arquivos de saída:** `web/src/shared/ui/FiltrosNaUrl/**`, `web/src/shared/ui/__tests__/filtrosPadrao.test.tsx`, `docs/ui/oikora-ui-standard.md`
-- **Status:** Pendente
+- **Status:** Codificada em W2 — filtros ativos e URL como fonte única cobertos em 06/12/2026
 - **Detalhe:** [tasks/T-03.md](tasks/T-03.md)
 
 ## T-04 — Padronizar listagens responsivas
@@ -47,7 +47,7 @@ Convenções: aplicar TDD; não duplicar a fundação entregue por OIK-SPEC-0001
 - **Onda:** W2
 - **Depende de:** T-03
 - **Arquivos de saída:** `web/src/shared/ui/TabelaDeRegistros/**`, `web/src/shared/ui/__tests__/listagensPadrao.test.tsx`, `docs/ui/oikora-ui-standard.md`
-- **Status:** Pendente
+- **Status:** Codificada em W2 — estados e reflow das listagens cobertos em 06/12/2026
 - **Detalhe:** [tasks/T-04.md](tasks/T-04.md)
 
 ## T-05 — Criar contrato visual dos KPIs
@@ -55,7 +55,7 @@ Convenções: aplicar TDD; não duplicar a fundação entregue por OIK-SPEC-0001
 - **Onda:** W2
 - **Depende de:** T-04
 - **Arquivos de saída:** `web/src/shared/ui/IndicadorOperacional/**`, `web/src/shared/ui/RegiaoDePrioridades/**`, `web/src/shared/ui/index.ts`, `web/src/shared/ui/__tests__/indicadores.test.tsx`, `docs/ui/oikora-ui-standard.md`
-- **Status:** Pendente
+- **Status:** Codificada em W2 — indicadores e prioridades acessíveis cobertos em 06/12/2026
 - **Detalhe:** [tasks/T-05.md](tasks/T-05.md)
 
 ## T-06 — Expor resumo operacional de Pessoas
