@@ -435,5 +435,5 @@ Architecture considerations (§20):
   - rotinas por data no fuso da organização
   - anonimato da pesquisa de clima
   - geração de imagem/PDF
-Recommended next step: ADR Arquiteto → Spec Técnica OIK-SPEC-0002
+Recommended next step: ADR Arquiteto → Spec Técnica OIK-SPEC-0006
 ```

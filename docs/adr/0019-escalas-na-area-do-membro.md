@@ -30,7 +30,7 @@ O produto 0002 exige que o membro veja e responda às escalas **somente com cont
 
 Adotar a **opção A**.
 
-1. **Base da área do membro (pré-requisito, na OIK-SPEC-0002):** raiz `web/src/app/membro` (roteador, providers, Error Boundary, tema por organização — OIK-ADR-0006 §7), login e criação de conta (OIK-ADR-0003 §4), auto-cadastro com **pedido de vínculo à igreja** e a decisão da secretaria no painel (ligar a Pessoa existente, criar ou recusar — OIK-ADR-0003 §6). É o caminho pelo qual "os membros criam a conta vinculada à sua igreja" (produto 0002 §4).
+1. **Base da área do membro (pré-requisito, na OIK-SPEC-0006; a OIK-SPEC-0002 da área do membro constrói sobre ela):** raiz `web/src/app/membro` (roteador, providers, Error Boundary, tema por organização — OIK-ADR-0006 §7), login e criação de conta (OIK-ADR-0003 §4), auto-cadastro com **pedido de vínculo à igreja** e a decisão da secretaria no painel (ligar a Pessoa existente, criar ou recusar — OIK-ADR-0003 §6). É o caminho pelo qual "os membros criam a conta vinculada à sua igreja" (produto 0002 §4).
 2. **Rotas do membro:** grupo `/api/v1/membro/*` com sessão, organização ativa e um ator "membro" = Pessoa ligada ao acesso (sem exigir atribuição de papel nem elevação). Rotas de escalas: `/api/v1/membro/escalas/*` (opção "Escala") e `/api/v1/membro/lideranca/*` (painel do líder, autorizado pelo Contract `LiderancaDeMinisterio`, OIK-ADR-0017). Nenhuma rota do grupo `painel` é reutilizada pelo líder. As rotas aceitam também o token do app quando ele existir (OIK-ADR-0003 §10).
 3. **Telas:** `web/src/features/Escalas/` com duas superfícies na entrada `membro` — "Escala" (todos os membros) e "Liderança" (só com capacidade, lida do `/me` ampliado com `lideranca: { ministerios_liderados, ministerios_que_monta }`). Celular primeiro (NFR-001 do produto 0002). Telas da secretaria (ministérios, cargos, cultos) ficam na entrada `painel`.
 4. **Avisos sem Web Push:** os tipos novos de aviso do módulo Escalas usam a caixa de saída do OIK-ADR-0008 (WhatsApp da organização, e-mail, caixa de avisos na área do membro). O canal push passa a valer automaticamente quando o app registrar dispositivos (OIK-ADR-0008 §8), sem mudança no módulo Escalas.
@@ -49,7 +49,7 @@ A opção A entrega a escala aos membros sem esperar contas de loja e sem decis�
 
 **Negativas / trade-offs aceitos:**
 - Sem push até o app: avisos dependem de WhatsApp/e-mail, com custo de mensageria e limite mensal (T-20 da OIK-SPEC-0001).
-- A OIK-SPEC-0002 cresce com a base da área do membro e o pedido de vínculo, que eram do produto 0001.
+- A OIK-SPEC-0006 cresce com a base da área do membro e o pedido de vínculo, que eram do produto 0001.
 - O lembrete "ative as notificações" do Escala vira "crie sua conta / confirme seu WhatsApp" (alcance, FR-057).
 
 ## Observabilidade — o que precisa ser instrumentado
