@@ -11,6 +11,7 @@ import Typography from '@mui/material/Typography'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cadastrarDoisFatores, confirmarSenha, type CanalCadastro } from '../api/conta'
+import { Cabecalho, PaginaDeIdentidade, Tela } from './partes'
 
 type Etapa = 'senha' | 'canal' | 'codigos'
 
@@ -63,9 +64,10 @@ export function CadastroDoisFatores({ aoConcluir }: Props): ReactNode {
   }
 
   return (
-    <Box component="main" sx={{ maxWidth: 480, mx: 'auto', p: 3 }}>
+    <PaginaDeIdentidade>
+      <Tela rotuloId="titulo-cadastro-dois-fatores">
       <Stack spacing={2}>
-        <Typography variant="h1" sx={{ fontSize: '1.75rem' }}>{t('cadastro2fa.titulo')}</Typography>
+        <Cabecalho id="titulo-cadastro-dois-fatores" titulo={t('cadastro2fa.titulo')} />
         {erro && <Alert severity="error">{erro}</Alert>}
 
         {etapa === 'senha' && (
@@ -108,6 +110,7 @@ export function CadastroDoisFatores({ aoConcluir }: Props): ReactNode {
           </Stack>
         )}
       </Stack>
-    </Box>
+      </Tela>
+    </PaginaDeIdentidade>
   )
 }

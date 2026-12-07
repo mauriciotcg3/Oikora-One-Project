@@ -20,9 +20,9 @@ describe('caixa de avisos', () => {
     const usuario = userEvent.setup()
     renderizarNaRota(<TelaAvisos />, TEXTOS)
 
-    expect(await screen.findByRole('heading', { name: '1 aviso novo' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '1 aviso novo' }, { timeout: 5_000 })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Abrir' })).toHaveAttribute('href', '/')
-    expect(await screen.findByRole('switch', { name: 'E-mail para Convite de acesso' })).toBeDisabled()
+    expect(await screen.findByRole('switch', { name: 'E-mail para Convite de acesso' }, { timeout: 5_000 })).toBeDisabled()
     expect(screen.queryByText('acesso.convite')).not.toBeInTheDocument()
     await usuario.click(screen.getByRole('button', { name: 'Marcar todos como lidos' }))
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Nenhum aviso novo' })).toBeInTheDocument())

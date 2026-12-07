@@ -63,7 +63,7 @@ Convenções: aplicar TDD; não duplicar a fundação entregue por OIK-SPEC-0001
 - **Onda:** W3
 - **Depende de:** T-05
 - **Arquivos de saída:** `api/app/Modules/Pessoas/Application/Consultas/ResumoOperacionalPessoas.php`, `api/app/Modules/Pessoas/Infrastructure/Consultas/ResumoOperacionalPessoasPostgres.php`, `api/app/Modules/Pessoas/Presentation/ResumoOperacionalController.php`, `api/app/Modules/Pessoas/Presentation/rotas-painel.php`, `api/tests/Feature/Pessoas/ResumoOperacionalTest.php`, `api/openapi.json`, `packages/api-contrato/src/esquema.ts`
-- **Status:** Pendente
+- **Status:** Codificada em W3 — resumo de Pessoas respeita alcance e capacidades em 06/12/2026
 - **Detalhe:** [tasks/T-06.md](tasks/T-06.md)
 
 ## T-07 — Expor resumo operacional de Avisos
@@ -71,7 +71,7 @@ Convenções: aplicar TDD; não duplicar a fundação entregue por OIK-SPEC-0001
 - **Onda:** W3
 - **Depende de:** T-06
 - **Arquivos de saída:** `api/app/Modules/Avisos/Application/ResumoOperacionalAvisos.php`, `api/app/Modules/Avisos/Presentation/ResumoOperacionalController.php`, `api/app/Modules/Avisos/Presentation/rotas-caixa.php`, `api/tests/Feature/Avisos/ResumoOperacionalTest.php`, `api/openapi.json`, `packages/api-contrato/src/esquema.ts`
-- **Status:** Pendente
+- **Status:** Codificada em W3 — resumo da caixa contabiliza apenas avisos da conta atual em 06/12/2026
 - **Detalhe:** [tasks/T-07.md](tasks/T-07.md)
 
 ## T-08 — Expor resumo operacional de Autorizações
@@ -79,7 +79,7 @@ Convenções: aplicar TDD; não duplicar a fundação entregue por OIK-SPEC-0001
 - **Onda:** W3
 - **Depende de:** T-07
 - **Arquivos de saída:** `api/app/Modules/Autorizacao/Application/Solicitacoes/ResumoOperacionalSolicitacoes.php`, `api/app/Modules/Autorizacao/Presentation/ResumoOperacionalController.php`, `api/app/Modules/Autorizacao/Presentation/rotas-painel.php`, `api/tests/Feature/Autorizacao/ResumoOperacionalSolicitacoesTest.php`, `api/openapi.json`, `packages/api-contrato/src/esquema.ts`
-- **Status:** Pendente
+- **Status:** Codificada em W3 — pendências consideram poder de decisão e teto antiescalada em 06/12/2026
 - **Detalhe:** [tasks/T-08.md](tasks/T-08.md)
 
 ## T-09 — Transformar o início em dashboard operacional
@@ -87,7 +87,7 @@ Convenções: aplicar TDD; não duplicar a fundação entregue por OIK-SPEC-0001
 - **Onda:** W4
 - **Depende de:** T-05, T-06, T-07, T-08
 - **Arquivos de saída:** `web/src/app/painel/InicioPainel.tsx`, `web/src/app/painel/i18n/pt-BR.ts`, `web/src/app/painel/__tests__/inicioDashboard.test.tsx`, `web/src/features/Pessoas/resumo/**`, `web/src/features/Avisos/resumo/**`, `web/src/features/Autorizacao/resumo/**`, `web/src/features/{Pessoas,Avisos,Autorizacao}/index.ts`
-- **Status:** Pendente
+- **Status:** Codificada em W4 — dashboard operacional por organização, capacidade e falha isolada em 07/12/2026
 - **Detalhe:** [tasks/T-09.md](tasks/T-09.md)
 
 ## T-10 — Migrar Pessoas e Organização
@@ -95,7 +95,7 @@ Convenções: aplicar TDD; não duplicar a fundação entregue por OIK-SPEC-0001
 - **Onda:** W5
 - **Depende de:** T-03, T-04, T-09
 - **Arquivos de saída:** `web/src/features/Pessoas/ui/**`, `web/src/features/Pessoas/i18n/pt-BR.ts`, `web/src/features/Pessoas/__tests__/**`, `web/src/features/Organizacao/ui/**`, `web/src/features/Organizacao/i18n/pt-BR.ts`, `web/src/features/Organizacao/__tests__/**`, `docs/spec/0005-padronizacao-completa-do-frontend/evidencias/T-10.md`
-- **Status:** Pendente
+- **Status:** Codificada em W5 — Pessoas e Organização migradas e relacionadas ao inventário em 07/12/2026
 - **Detalhe:** [tasks/T-10.md](tasks/T-10.md)
 
 ## T-11 — Migrar Avisos, Autorizações e Auditoria
@@ -103,7 +103,7 @@ Convenções: aplicar TDD; não duplicar a fundação entregue por OIK-SPEC-0001
 - **Onda:** W5
 - **Depende de:** T-03, T-04, T-09
 - **Arquivos de saída:** `web/src/features/Avisos/{ui,i18n,__tests__}/**`, `web/src/features/Autorizacao/{ui,i18n,__tests__}/**`, `web/src/features/Auditoria/{ui,i18n,__tests__}/**`, `web/src/app/painel/{PaginaAuditoria.tsx,PaginaSolicitacoes.tsx}`, `docs/spec/0005-padronizacao-completa-do-frontend/evidencias/T-11.md`
-- **Status:** Pendente
+- **Status:** Codificada em W5 — Avisos, Autorizações e Auditoria migrados e relacionados ao inventário em 07/12/2026
 - **Detalhe:** [tasks/T-11.md](tasks/T-11.md)
 
 ## T-12 — Migrar Identidade, shell e telas remanescentes
@@ -111,7 +111,7 @@ Convenções: aplicar TDD; não duplicar a fundação entregue por OIK-SPEC-0001
 - **Onda:** W5
 - **Depende de:** T-02, T-09
 - **Arquivos de saída:** `web/src/features/Identidade/{ui,i18n,__tests__}/**`, `web/src/app/painel/{Shell.tsx,Navegacao.tsx,roteador.tsx,i18n/pt-BR.ts,__tests__/**}`, `docs/spec/0005-padronizacao-completa-do-frontend/evidencias/T-12.md`
-- **Status:** Pendente
+- **Status:** Codificada em W5 — Identidade, shell e rotas remanescentes migrados e relacionados ao inventário em 07/12/2026
 - **Detalhe:** [tasks/T-12.md](tasks/T-12.md)
 
 ## T-13 — Certificar padronização completa

@@ -36,6 +36,7 @@ describe('solicitações temporárias', () => {
     const usuario = userEvent.setup()
     renderizarComProvedores(<TelaSolicitacoes />, recursos)
 
+    expect(screen.getByRole('region', { name: 'Acesso temporário' })).toBeInTheDocument()
     await usuario.click(await screen.findByRole('combobox', { name: 'Permissão' }))
     expect(screen.queryByRole('option', { name: /Exportar pessoas/i })).not.toBeInTheDocument()
     await usuario.click(await screen.findByRole('option', { name: /Ver dados de fé/i }))

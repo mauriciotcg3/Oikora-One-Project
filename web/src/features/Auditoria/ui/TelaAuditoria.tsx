@@ -1,11 +1,9 @@
-import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ErroHttp } from '../../../shared/http'
-import { DetalheEmCamadas, EstadoErro, FiltrosNaUrl, TabelaDeRegistros, useFiltrosDaUrl, usePaginacaoDaUrl, type CampoDeFiltro, type ColunaDaTabela, type ItemTecnico } from '../../../shared/ui'
+import { DetalheEmCamadas, EstadoErro, FiltrosNaUrl, PaginaDoPainel, TabelaDeRegistros, useFiltrosDaUrl, usePaginacaoDaUrl, type CampoDeFiltro, type ColunaDaTabela, type ItemTecnico } from '../../../shared/ui'
 import { consultarAuditoria, type FiltroAuditoria, type LinhaAuditoria } from '../api/auditoria'
 
 export function TelaAuditoria(): ReactNode {
@@ -42,10 +40,7 @@ export function TelaAuditoria(): ReactNode {
   ] : []
 
   return (
-    <Box component="main" sx={{ p: 3, maxWidth: 1400, mx: 'auto' }}><Stack spacing={2}>
-      <Typography variant="h1" sx={{ fontSize: '1.75rem' }}>
-        {filtros.alvo_tipo && filtros.alvo ? t('tituloTrilha', { tipo: filtros.alvo_tipo, alvo: filtros.alvo }) : t('titulo')}
-      </Typography>
+    <PaginaDoPainel titulo={filtros.alvo_tipo && filtros.alvo ? t('tituloTrilha', { tipo: filtros.alvo_tipo, alvo: filtros.alvo }) : t('titulo')} largura="larga"><Stack spacing={2}>
       <FiltrosNaUrl campos={campos} rotuloAplicar={t('aplicar')} rotuloLimpar={t('limpar')} rotuloGrupo={t('filtros')} rotuloTodos={t('todos')} />
       {consulta.isError && <EstadoErro titulo={t('erroTitulo')} texto={t('erro')} rotuloTentar={t('tentar')} aoTentarDeNovo={() => { void consulta.refetch() }} detalhes={(erro?.corpo.request_id || erro?.traceId) ? {
         rotulo: t('detalhesTecnicos'), rotuloCopiar: t('copiar'), itens: [
@@ -68,6 +63,6 @@ export function TelaAuditoria(): ReactNode {
       { rotulo: t('igreja'), valor: selecionada.igreja?.nome ?? '—' },
       { rotulo: t('resultado'), valor: selecionada.resultado === 'falha' ? t('falha') : t('sucesso') },
     ] : []} tecnico={{ rotulo: t('detalhesTecnicos'), rotuloCopiar: t('copiar'), itens: itensTecnicos }} rotuloFechar={t('fechar')} aoFechar={() => setSelecionada(undefined)} />
-    </Box>
+    </PaginaDoPainel>
   )
 }
