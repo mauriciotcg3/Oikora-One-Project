@@ -1,8 +1,29 @@
 // Namespace `painel`: textos da raiz da entrada (OIK-ADR-0006 §13).
 export const painelPtBR = {
   inicio: {
-    titulo: 'Painel da igreja',
-    texto: 'Escolha uma área para começar. O menu mostra só o que o seu acesso permite.',
+    titulo: 'Visão operacional',
+    texto: 'Acompanhe o que precisa de ação e os números da organização ativa.',
+    prioridades: 'Prioridades',
+    acompanhamento: 'Acompanhamento',
+    estadoDosModulos: 'Disponibilidade das informações',
+    carregandoDashboard: 'Carregando visão operacional',
+    carregando: 'Carregando {{nome}}',
+    indisponivel: '{{nome}} estão indisponíveis',
+    parcialmenteIndisponivel: '{{nome}} têm informações indisponíveis',
+    erroTexto: 'Não foi possível carregar estas informações agora.',
+    tentarDeNovo: 'Tentar de novo',
+    ver: 'Ver',
+    modulos: {
+      pessoas: 'Pessoas',
+      avisos: 'Avisos',
+      solicitacoes: 'Solicitações',
+    },
+    detalhes: {
+      abrir: 'Detalhes técnicos',
+      copiar: 'Copiar detalhes',
+      pedido: 'Código do pedido',
+      rastro: 'Código do rastreamento',
+    },
     atalhos: 'Áreas do painel',
     descricoes: {
       pessoas: 'Lista, cadastro rápido, busca e fichas.',

@@ -65,3 +65,9 @@ Todo fluxo funciona por teclado, mantém ordem de foco previsível, associa rót
 Um novo componente compartilhado precisa, na mesma mudança, de export público, exemplo real na galeria, descrição neste documento e teste de comportamento visível. Antes de promover uma composição de feature para `shared/ui`, confirme uso real em mais de uma feature e remova qualquer regra de domínio.
 
 Uma nova rota ou entrada visual também precisa atualizar o inventário na mesma mudança. A classificação `Conforme` exige evidência no contrato e nos testes aplicáveis; `Parcial` identifica adoção incompleta; `Desvio` identifica uma divergência objetiva. `Parcial` e `Desvio` sempre apontam para uma tarefa de correção, e a certificação final não pode encerrar enquanto alguma dessas situações permanecer sem correção ou exceção expressamente aprovada.
+
+## Certificação do padrão
+
+A certificação global cruza o inventário de rotas, as composições canônicas, o vocabulário de filtros, a Public API, a documentação e os exemplos ou testes verificáveis dos componentes públicos. Ela falha se uma rota atual estiver pendente, se um desvio não tiver decisão registrada ou se uma superfície futura for apresentada como implementada.
+
+O gate executável está em `web/src/shared/ui/__tests__/conformidadeGlobal.test.tsx`; a matriz final de evidências da OIK-SPEC-0005 está em `docs/spec/0005-padronizacao-completa-do-frontend/evidencias.md`.

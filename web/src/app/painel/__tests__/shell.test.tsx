@@ -43,6 +43,14 @@ function responderMe(permissoes: string[]): void {
       }),
     ),
     http.get('*/api/v1/painel/organizacao', () => HttpResponse.json({ data: { cor_primaria: null } })),
+    http.get('*/api/v1/avisos/resumo-operacional', () => HttpResponse.json({
+      data: {
+        gerado_em: '2026-12-07T12:00:00Z',
+        alcance: { tipo: 'organizacao', id: 1 },
+        indicadores: [],
+        avisos_de_disponibilidade: [],
+      },
+    })),
   )
 }
 
@@ -67,7 +75,7 @@ describe('Shell do painel', () => {
     responderMe([])
     const usuario = userEvent.setup()
     abrir('/painel/')
-    await screen.findByRole('heading', { name: 'Painel da igreja' }, { timeout: 5000 })
+    await screen.findByRole('heading', { name: 'Visão operacional' }, { timeout: 5000 })
 
     await usuario.tab()
     expect(screen.getByRole('link', { name: 'Ir para o conteúdo' })).toHaveFocus()
@@ -101,7 +109,7 @@ describe('Shell do painel', () => {
     responderMe(['auditoria.ver'])
     const usuario = userEvent.setup()
     abrir('/painel/')
-    await screen.findByRole('heading', { name: 'Painel da igreja' }, { timeout: 5000 })
+    await screen.findByRole('heading', { name: 'Visão operacional' }, { timeout: 5000 })
     expect(screen.queryByRole('navigation', { name: 'Menu do painel' })).not.toBeInTheDocument()
 
     const botao = screen.getByRole('button', { name: 'Abrir menu' })
@@ -118,7 +126,7 @@ describe('Shell do painel', () => {
     responderMe([])
     const usuario = userEvent.setup()
     abrir('/painel/')
-    await screen.findByRole('heading', { name: 'Painel da igreja' }, { timeout: 5000 })
+    await screen.findByRole('heading', { name: 'Visão operacional' }, { timeout: 5000 })
 
     await usuario.click(screen.getByRole('button', { name: 'Tema de cores: Sistema. Trocar' }))
     await usuario.click(await screen.findByRole('menuitemradio', { name: 'Escuro' }))

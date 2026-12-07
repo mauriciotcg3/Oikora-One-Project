@@ -49,5 +49,12 @@ Estas superfícies pertencem ao escopo de padronização da OIK-SPEC-0005, poré
 
 - **Rotas implementadas classificadas:** 18 de 18.
 - **Superfícies futuras explicitamente separadas:** 3.
-- A T-01 registra a linha de base; T-02 a T-05 criam os contratos compartilhados; T-09 substitui o início; T-10 a T-12 migram as telas; T-13 atualiza as situações e certifica que nenhum desvio permaneceu sem correção ou exceção aprovada.
+- **Certificação global:** 18 de 18 rotas conformes, sem desvio aberto nem exceção aprovada, em 7 de dezembro de 2026.
+- A T-01 registra a linha de base; T-02 a T-05 criam os contratos compartilhados; T-09 substitui o início; T-10 a T-12 migram as telas; T-13 certifica que nenhum desvio permaneceu sem correção ou exceção aprovada.
 - Qualquer nova rota literal adicionada ao roteador deve entrar nesta tabela na mesma mudança. O teste `inventarioConformidade.test.ts` impede que a rota fique sem classificação.
+
+## Gate para novas superfícies
+
+O teste `conformidadeGlobal.test.tsx` impede a certificação quando uma rota atual não está conforme, quando uma composição canônica deixa de ser registrada, quando o vocabulário de filtros diverge ou quando a documentação deixa de corresponder à Public API e aos exemplos verificáveis.
+
+Área web do membro, formulários e páginas públicas e aplicativo das lojas continuam como superfícies futuras não implementadas. A primeira rota ou entrada de qualquer uma delas deve, na mesma mudança, entrar no inventário, adotar o contrato da plataforma aplicável e acrescentar sua evidência ao gate; este registro não as apresenta como entregues.

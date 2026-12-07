@@ -119,7 +119,7 @@ Convenções: aplicar TDD; não duplicar a fundação entregue por OIK-SPEC-0001
 - **Onda:** W6
 - **Depende de:** T-10, T-11, T-12
 - **Arquivos de saída:** `docs/ui/inventario-de-telas.md`, `docs/ui/oikora-ui-standard.md`, `web/src/shared/ui/__tests__/conformidadeGlobal.test.tsx`, `docs/spec/0005-padronizacao-completa-do-frontend/evidencias.md`
-- **Status:** Pendente
+- **Status:** Codificada em W6 — 18/18 rotas certificadas, gate global e gates finais verdes em 07/12/2026
 - **Detalhe:** [tasks/T-13.md](tasks/T-13.md)
 
 ## Notas de execução
