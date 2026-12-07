@@ -1,5 +1,6 @@
 // OIK-SPEC-0001 T-38, casos 2 a 5: cadastro do 2FA com os 10 códigos, aceite de convite, diálogo de
 // elevação e seletor de organização. API simulada pelo MSW com o contrato da API (plan.md §7).
+import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
@@ -169,6 +170,34 @@ describe('seletor de organização', () => {
 
     await waitFor(() => expect(screen.getByRole('combobox', { name: 'Organização' })).toHaveTextContent('Igreja B'))
     expect(escolhida).toEqual({ organizacao: 'org-b' })
+  })
+
+  it('ao trocar, descarta o cache da organização anterior em vez de só marcá-lo como velho', async () => {
+    // O cliente HTTP manda X-Organizacao-Esperada a partir do `/me` em cache: se o dado antigo ficasse
+    // até o novo chegar, os pedidos refeitos sairiam com a organização anterior e voltariam 409.
+    const organizacoes = [{ id: 'org-a', nome: 'Igreja A' }, { id: 'org-b', nome: 'Igreja B' }]
+    let ativa = organizacoes[0]
+    servidor.use(
+      http.get(`${API}/me`, () => meCom(organizacoes, ativa)),
+      http.put(`${API}/me/organizacao-ativa`, () => {
+        ativa = organizacoes[1]
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    let cliente: QueryClient | undefined
+    function Espia(): null {
+      cliente = useQueryClient()
+      return null
+    }
+    const usuario = userEvent.setup()
+    renderizarComProvedores(<><Espia /><SeletorOrganizacao /></>, recursos)
+    cliente?.setQueryData(['painel', 'dados-da-organizacao'], { organizacao: 'org-a' })
+
+    await usuario.click(await screen.findByRole('combobox', { name: 'Organização' }))
+    await usuario.click(screen.getByRole('option', { name: 'Igreja B' }))
+
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Organização' })).toHaveTextContent('Igreja B'))
+    expect(cliente?.getQueryData(['painel', 'dados-da-organizacao'])).toBeUndefined()
   })
 
   it('com um acesso só, não aparece', async () => {
