@@ -86,6 +86,8 @@ function EstadoDoModulo({ consulta, nome }: EstadoDoModuloProps): ReactNode {
   }
 
   const aviso = consulta.data?.avisos_de_disponibilidade[0]
+  if (aviso?.codigo.endsWith('_nao_autorizado')) return null
+
   if (aviso) {
     return (
       <EstadoIndisponivel

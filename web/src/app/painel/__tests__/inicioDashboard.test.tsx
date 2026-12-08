@@ -145,6 +145,29 @@ describe('dashboard operacional do início', () => {
     expect(screen.queryByText('Solicitações pendentes')).not.toBeInTheDocument()
   })
 
+  it('não apresenta falta de autorização para solicitações como indisponibilidade', async () => {
+    responderMe(['permissoes.solicitacoes.aprovar'])
+    servidor.use(
+      http.get(`${API}/avisos/resumo-operacional`, () => HttpResponse.json(resumo([]))),
+      http.get(`${API}/painel/autorizacao/solicitacoes/resumo-operacional`, () => HttpResponse.json({
+        data: {
+          ...resumo([]).data,
+          avisos_de_disponibilidade: [{
+            codigo: 'solicitacoes_nao_autorizado',
+            mensagem: 'Os indicadores de solicitações não estão disponíveis para o ator atual.',
+          }],
+        },
+      })),
+    )
+
+    renderizarNaRota(<InicioPainel />, recursos)
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Tudo em dia nas áreas disponíveis')
+    expect(screen.queryByText('Solicitações têm informações indisponíveis')).not.toBeInTheDocument()
+    expect(screen.queryByText('Os indicadores de solicitações não estão disponíveis para o ator atual.')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Tentar de novo' })).not.toBeInTheDocument()
+  })
+
   it('separa o cache por organização e preserva a ordem dos links pelo teclado', async () => {
     const usuario = userEvent.setup()
     let ativa = { id: 'org-1', nome: 'Igreja Central' }
