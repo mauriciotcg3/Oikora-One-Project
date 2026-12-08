@@ -154,7 +154,7 @@ export function TelaSolicitacoes({ podeAprovar = false }: { podeAprovar?: boolea
   const enviar = (evento: FormEvent): void => { evento.preventDefault(); criar.mutate() }
   const escopoValido = escopoTipo === 'organizacao' || escopoId !== ''
 
-  return <PaginaDoPainel titulo={t('solicitacoes.titulo')} largura="media">
+  return <PaginaDoPainel titulo={t('solicitacoes.titulo')}>
     {aviso && <Alert severity={aviso === t('solicitacoes.enviada') ? 'success' : 'warning'} sx={{ mb: 2 }}>{aviso}</Alert>}
     {(catalogo.isError || escopos.isError) && <Alert severity="error" sx={{ mb: 2 }}>Não foi possível carregar as opções do pedido.</Alert>}
     <Stack component="form" aria-label={t('solicitacoes.formulario')} onSubmit={enviar} spacing={2} sx={{ mb: 4 }}>

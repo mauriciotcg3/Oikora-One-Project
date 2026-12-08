@@ -1,10 +1,60 @@
 // Namespace `painel`: textos da raiz da entrada (OIK-ADR-0006 §13).
 export const painelPtBR = {
   inicio: {
-    titulo: 'Visão operacional',
-    texto: 'Acompanhe o que precisa de ação e os números da organização ativa.',
-    prioridades: 'Prioridades',
-    acompanhamento: 'Acompanhamento',
+    titulo: 'Resumo de hoje',
+    texto: 'Veja o que merece atenção agora e avance direto para a próxima decisão.',
+    acoesRecomendadas: 'Ações recomendadas',
+    acoesRecomendadasTexto: 'Comece pelo que pode afetar pessoas, dados ou acessos.',
+    sinais: 'Sinais da operação',
+    sinaisTexto: 'Números essenciais para entender o alcance do trabalho atual.',
+    itens_one: 'item',
+    itens_other: 'itens',
+    verDetalhes: 'Ver detalhes',
+    indicadores: {
+      solicitacoesPendentes: {
+        rotulo: 'Acessos aguardando decisão',
+        descricao: 'Pessoas aguardam sua decisão para receber o acesso solicitado.',
+        acao: 'Analisar acessos',
+      },
+      transferenciasPendentes: {
+        rotulo: 'Transferências para decidir',
+        descricao: 'Decida para manter cada pessoa vinculada à igreja correta.',
+        acao: 'Analisar transferências',
+      },
+      avisosAcionaveis: {
+        descricao: 'Há recados com um próximo passo disponível.',
+        acao: 'Abrir avisos',
+      },
+      duplicidades: {
+        rotulo: 'Cadastros possivelmente duplicados',
+        descricao: 'Revisar evita histórico dividido e números imprecisos.',
+        acao: 'Revisar duplicidades',
+      },
+      fichasIncompletas: {
+        rotulo: 'Cadastros para completar',
+        descricao: 'Complete os dados para melhorar buscas, segmentações e acompanhamento.',
+        acao: 'Completar cadastros',
+      },
+      pessoasAtivas: {
+        rotulo: 'Pessoas acompanhadas',
+        descricao: 'Cadastros ativos disponíveis para cuidado e acompanhamento.',
+        acao: 'Ver pessoas',
+      },
+      avisosNaoLidos: {
+        rotulo: 'Avisos para ler',
+        descricao: 'Recados que ainda não foram vistos por você.',
+        acao: 'Ler avisos',
+      },
+    },
+    resumo: {
+      rotulo: 'Em um olhar',
+      carregando: 'Estamos reunindo as informações mais importantes…',
+      emDia: 'Tudo em dia nas áreas disponíveis',
+      pendencias_one: '{{count}} frente precisa de atenção',
+      pendencias_other: '{{count}} frentes precisam de atenção',
+      orientacao: 'As ações abaixo já estão ordenadas para facilitar sua próxima decisão.',
+      orientacaoEmDia: 'Continue acompanhando os sinais da operação; novas pendências aparecerão aqui.',
+    },
     estadoDosModulos: 'Disponibilidade das informações',
     carregandoDashboard: 'Carregando visão operacional',
     carregando: 'Carregando {{nome}}',

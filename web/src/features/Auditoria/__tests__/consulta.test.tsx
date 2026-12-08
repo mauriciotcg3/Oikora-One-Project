@@ -88,6 +88,7 @@ describe('consulta da auditoria', { timeout: 15_000 }, () => {
     expect(linhas[1]).toHaveTextContent('Pessoa cadastrada')
 
     const botao = screen.getByRole('button', { name: 'Ver detalhes de Ficha atualizada' })
+    expect(botao).toHaveTextContent(/^Detalhes$/)
     botao.focus()
     await usuario.keyboard('{Enter}')
     const detalhe = await screen.findByRole('dialog', { name: 'Ficha atualizada' })

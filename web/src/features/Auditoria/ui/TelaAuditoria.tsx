@@ -50,7 +50,7 @@ export function TelaAuditoria(): ReactNode {
       } : undefined} />}
       {!consulta.isError && <TabelaDeRegistros
         rotulo={t('titulo')} colunas={colunas} linhas={consulta.data?.itens ?? []} textoFalha={t('falha')}
-        rotuloAbrir={(linha) => t('verDetalhes', { evento: traduzirEvento(linha.evento) })} aoAbrir={setSelecionada}
+        rotuloAbrir={(linha) => t('verDetalhes', { evento: traduzirEvento(linha.evento) })} textoAbrir={t('detalhes')} aoAbrir={setSelecionada}
         paginacao={{ pagina: paginacao.pagina, porPagina: paginacao.porPagina, total: consulta.data?.total ?? 0, aoMudar: paginacao.mudar, carregando: consulta.isFetching }}
         textos={{ linhasPorPagina: t('linhasPorPagina'), exibindo: (de, ate, total) => t('exibindo', { de, ate, total }), paginaAnterior: t('paginaAnterior'), proximaPagina: t('proximaPagina'), semLinhas: t('semRegistros') }}
         textoCarregando={t('carregando')}

@@ -56,7 +56,7 @@ function responderMe(permissoes: string[], organizacoes = [{ id: 'org-1', nome: 
 }
 
 describe('dashboard operacional do início', () => {
-  it('carrega módulos em paralelo, mantém a falha isolada e mostra prioridades antes do acompanhamento', async () => {
+  it('carrega módulos em paralelo, mantém a falha isolada e transforma dados em um resumo acionável', async () => {
     responderMe(['pessoas.ver', 'permissoes.solicitacoes.aprovar'])
     const iniciadas: string[] = []
     let liberarPessoas!: () => void
@@ -68,6 +68,13 @@ describe('dashboard operacional do início', () => {
         await pessoasPendente
         return HttpResponse.json(resumo([
           indicador({ chave: 'pessoas_ativas', rotulo: 'Pessoas ativas', valor: 42, destino: '/pessoas?situacao=ativa' }),
+          indicador({
+            chave: 'fichas_incompletas',
+            rotulo: 'Fichas incompletas',
+            valor: 6,
+            prioridade: 'acao',
+            destino: '/pessoas?ficha_incompleta=1',
+          }),
         ]))
       }),
       http.get(`${API}/avisos/resumo-operacional`, () => {
@@ -92,21 +99,24 @@ describe('dashboard operacional do início', () => {
 
     renderizarNaRota(<InicioPainel />, recursos)
 
-    expect(await screen.findByRole('group', { name: 'Avisos com ação disponível' }, { timeout: 5000 })).toHaveTextContent('3')
+    expect(await screen.findByRole('listitem', { name: 'Avisos com ação disponível' }, { timeout: 5000 })).toHaveTextContent('3')
     expect(iniciadas).toEqual(expect.arrayContaining(['pessoas', 'avisos', 'autorizacao']))
     expect(screen.getByRole('alert')).toHaveTextContent('Solicitações estão indisponíveis')
     expect(screen.getByRole('alert')).not.toHaveTextContent('0')
 
     liberarPessoas()
-    expect(await screen.findByRole('group', { name: 'Pessoas ativas' })).toHaveTextContent('42')
+    expect(await screen.findByRole('group', { name: 'Pessoas acompanhadas' })).toHaveTextContent('42')
+    expect(screen.getByRole('status')).toHaveTextContent('2 frentes precisam de atenção')
 
-    const prioridade = screen.getByRole('heading', { name: 'Prioridades' })
-    const acompanhamento = screen.getByRole('heading', { name: 'Acompanhamento' })
+    const prioridade = screen.getByRole('heading', { name: 'Ações recomendadas' })
+    const acompanhamento = screen.getByRole('heading', { name: 'Sinais da operação' })
     expect(prioridade.compareDocumentPosition(acompanhamento) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 
-    const avisos = screen.getByRole('group', { name: 'Avisos com ação disponível' })
-    expect(avisos).toHaveTextContent('Avisos não lidos com destino consultável')
-    expect(within(avisos).getByRole('link', { name: 'Ver avisos com ação disponível' })).toHaveAttribute('href', expect.stringContaining('/avisos'))
+    const avisos = screen.getByRole('listitem', { name: 'Avisos com ação disponível' })
+    expect(avisos).toHaveTextContent('Há recados com um próximo passo disponível.')
+    expect(within(avisos).getByRole('link', { name: 'Abrir avisos' })).toHaveAttribute('href', expect.stringContaining('/avisos'))
+    expect(screen.queryByText('2026-12-07T12:00:00Z')).not.toBeInTheDocument()
+    expect(screen.queryByText('Critério')).not.toBeInTheDocument()
   })
 
   it('não consulta nem mostra regiões sem a capacidade correspondente', async () => {
@@ -128,7 +138,8 @@ describe('dashboard operacional do início', () => {
 
     renderizarNaRota(<InicioPainel />, recursos)
 
-    expect(await screen.findByRole('group', { name: 'Avisos não lidos' })).toHaveTextContent('0')
+    expect(await screen.findByRole('group', { name: 'Avisos para ler' })).toHaveTextContent('0')
+    expect(screen.getByRole('status')).toHaveTextContent('Tudo em dia nas áreas disponíveis')
     expect(consultadas).toEqual([])
     expect(screen.queryByText('Pessoas ativas')).not.toBeInTheDocument()
     expect(screen.queryByText('Solicitações pendentes')).not.toBeInTheDocument()
@@ -167,15 +178,15 @@ describe('dashboard operacional do início', () => {
     )
 
     renderizarNaRota(<InicioPainel />, recursos)
-    expect(await screen.findByRole('group', { name: 'Pessoas ativas' })).toHaveTextContent('11')
+    expect(await screen.findByRole('group', { name: 'Pessoas acompanhadas' })).toHaveTextContent('11')
 
     await usuario.click(screen.getByRole('combobox', { name: 'Organização' }))
     await usuario.click(screen.getByRole('option', { name: 'Igreja Norte' }))
 
-    await waitFor(() => expect(screen.getByRole('group', { name: 'Pessoas ativas' })).toHaveTextContent('22'))
+    await waitFor(() => expect(screen.getByRole('group', { name: 'Pessoas acompanhadas' })).toHaveTextContent('22'))
     expect(cabecalhos).toEqual(expect.arrayContaining(['org-1', 'org-2']))
 
     await usuario.tab()
-    expect(screen.getByRole('link', { name: 'Ver pessoas ativas' })).toHaveFocus()
+    expect(screen.getByRole('link', { name: 'Ver pessoas' })).toHaveFocus()
   })
 })

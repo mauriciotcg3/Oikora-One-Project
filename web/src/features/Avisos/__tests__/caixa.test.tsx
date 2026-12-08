@@ -20,6 +20,7 @@ describe('caixa de avisos', () => {
     const usuario = userEvent.setup()
     renderizarNaRota(<TelaAvisos />, TEXTOS)
 
+    expect(await screen.findByRole('region', { name: 'Avisos' })).toHaveStyle({ maxWidth: '1360px' })
     expect(await screen.findByRole('heading', { name: '1 aviso novo' }, { timeout: 5_000 })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Abrir' })).toHaveAttribute('href', '/')
     expect(await screen.findByRole('switch', { name: 'E-mail para Convite de acesso' }, { timeout: 5_000 })).toBeDisabled()
@@ -37,6 +38,7 @@ describe('WhatsApp', () => {
     const usuario = userEvent.setup()
     renderizarNaRota(<TelaWhatsapp />, TEXTOS)
 
+    expect(await screen.findByRole('region', { name: 'WhatsApp' })).toHaveStyle({ maxWidth: '1360px' })
     await usuario.click(await screen.findByRole('button', { name: 'Desconectar número' }))
     const confirmacao = await screen.findByRole('alertdialog', { name: 'Desconectar o número do WhatsApp?' })
     expect(desligado).toBe(false)

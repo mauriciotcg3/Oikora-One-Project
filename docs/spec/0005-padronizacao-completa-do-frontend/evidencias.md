@@ -29,7 +29,7 @@ Certificação concluída em 7 de dezembro de 2026 para todas as superfícies ex
 ## Gates finais
 
 - Teste global: `conformidadeGlobal.test.tsx`, 5 testes aprovados.
-- Gate do frontend: typecheck, lint, 28 arquivos/130 testes, build e bundle principal de 306,09 kB gzip para o limite de 350 kB.
+- Gate do frontend: typecheck, lint, 28 arquivos/130 testes, build e bundle principal de 306,28 kB gzip para o limite de 350 kB.
 - APIs de resumo: 5 testes e 33 asserções aprovados em Pessoas, Avisos e Autorizações.
 - Revisões: fronteiras frontend, arquitetura e código frontend sem achado crítico ou alto.
 

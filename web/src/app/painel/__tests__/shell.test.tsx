@@ -75,7 +75,7 @@ describe('Shell do painel', () => {
     responderMe([])
     const usuario = userEvent.setup()
     abrir('/painel/')
-    await screen.findByRole('heading', { name: 'Visão operacional' }, { timeout: 5000 })
+    await screen.findByRole('heading', { name: 'Resumo de hoje' }, { timeout: 5000 })
 
     await usuario.tab()
     expect(screen.getByRole('link', { name: 'Ir para o conteúdo' })).toHaveFocus()
@@ -109,7 +109,7 @@ describe('Shell do painel', () => {
     responderMe(['auditoria.ver'])
     const usuario = userEvent.setup()
     abrir('/painel/')
-    await screen.findByRole('heading', { name: 'Visão operacional' }, { timeout: 5000 })
+    await screen.findByRole('heading', { name: 'Resumo de hoje' }, { timeout: 5000 })
     expect(screen.queryByRole('navigation', { name: 'Menu do painel' })).not.toBeInTheDocument()
 
     const botao = screen.getByRole('button', { name: 'Abrir menu' })
@@ -126,7 +126,7 @@ describe('Shell do painel', () => {
     responderMe([])
     const usuario = userEvent.setup()
     abrir('/painel/')
-    await screen.findByRole('heading', { name: 'Visão operacional' }, { timeout: 5000 })
+    await screen.findByRole('heading', { name: 'Resumo de hoje' }, { timeout: 5000 })
 
     await usuario.click(screen.getByRole('button', { name: 'Tema de cores: Sistema. Trocar' }))
     await usuario.click(await screen.findByRole('menuitemradio', { name: 'Escuro' }))
