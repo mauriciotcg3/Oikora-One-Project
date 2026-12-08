@@ -18,6 +18,22 @@ describe('PaginaDoPainel e GrupoDeAcoes', () => {
     expect(pagina).toHaveAccessibleDescription('Consulte e cuide das pessoas.')
   })
 
+  it('destaca a navegacao de retorno e a separa do titulo', () => {
+    renderizarComProvedores(
+      <PaginaDoPainel titulo="Administracao Demo" voltar={<a href="/pessoas">Voltar para Pessoas</a>}>
+        <p>Conteudo</p>
+      </PaginaDoPainel>,
+      {},
+    )
+
+    const retorno = screen.getByRole('link', { name: 'Voltar para Pessoas' })
+    const indicador = screen.getByText('\u2190')
+
+    expect(retorno).toBeVisible()
+    expect(indicador).toHaveAttribute('aria-hidden', 'true')
+    expect(indicador.parentElement).toHaveStyle({ marginBottom: '8px' })
+  })
+
   it('preserva a ordem e os nomes das acoes em um grupo responsivo', () => {
     renderizarComProvedores(
       <PaginaDoPainel

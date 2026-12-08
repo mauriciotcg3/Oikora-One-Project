@@ -15,7 +15,7 @@ export interface PaginaDoPainelProps {
   acoes?: ReactNode
   /** Nome acessível do grupo de ações. */
   rotuloAcoes?: string
-  /** Link de volta, acima do título (ex.: "Voltar para Pessoas"). */
+  /** Link de volta, apresentado com indicação direcional e separado do título (ex.: "Voltar para Pessoas"). */
   voltar?: ReactNode
   largura?: keyof typeof LARGURAS
   children: ReactNode
@@ -38,7 +38,42 @@ export function PaginaDoPainel({ titulo, descricao, acoes, rotuloAcoes = 'Açõe
     >
       <Box component="header" sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 2 }}>
         <Box sx={{ display: 'grid', gap: 1, flex: '1 1 18rem', minWidth: 0 }}>
-          {voltar && <Box sx={{ justifySelf: 'start' }}>{voltar}</Box>}
+          {voltar && (
+            <Box
+              sx={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 0.75,
+                justifySelf: 'start',
+                mb: 1,
+                color: 'primary.main',
+                '& > a': {
+                  minHeight: 36,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  px: 0.5,
+                  borderRadius: 1,
+                  fontWeight: 700,
+                  textDecoration: 'none',
+                  textUnderlineOffset: '0.2em',
+                },
+                '& > a:hover': {
+                  bgcolor: 'action.hover',
+                  textDecoration: 'underline',
+                },
+                '& > a:focus-visible': {
+                  outline: '2px solid',
+                  outlineColor: 'primary.main',
+                  outlineOffset: 2,
+                },
+              }}
+            >
+              <Typography component="span" aria-hidden="true" sx={{ fontSize: '1.25rem', lineHeight: 1, fontWeight: 700 }}>
+                ←
+              </Typography>
+              {voltar}
+            </Box>
+          )}
           <Typography id={idTitulo} variant="h1" sx={{ fontSize: { xs: '1.625rem', md: '2rem' }, textWrap: 'balance' }}>
             {titulo}
           </Typography>

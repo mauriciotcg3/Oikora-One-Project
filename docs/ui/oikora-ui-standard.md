@@ -16,6 +16,8 @@ O painel segue `prefers-color-scheme` por padrão; o seletor do cabeçalho troca
 
 Toda tela autenticada usa `PaginaDoPainel` e funciona de 320 px CSS (zoom de 400% em 1280 px) a monitores ultrawide, sem rolagem horizontal da página (WCAG 1.4.10). O menu lateral fica fixo a partir de 900 px e vira gaveta abaixo disso; o conteúdo tem largura máxima (`estreita`, `media`, `larga`) e fica centrado. Grades usam `minmax(min(100%, Nrem), 1fr)` para nunca exigir mais largura que a tela; só uma faixa de abas pode rolar dentro dela, com botões de rolagem.
 
+A navegação de retorno usa sempre o slot `voltar` de `PaginaDoPainel`. O componente mantém o retorno como link, acrescenta uma seta direcional, estados claros de foco e hover e espaço suficiente antes do título. Não crie links de retorno soltos no cabeçalho nem dependa apenas de cor ou sublinhado para comunicar essa ação.
+
 ## Componentes públicos
 
 - `AjudaContextual`: explicação curta e opcional, fora do fluxo principal.
@@ -29,7 +31,7 @@ Toda tela autenticada usa `PaginaDoPainel` e funciona de 320 px CSS (zoom de 400
 - `EstadoErro`: falha recuperável, ação de tentar novamente e correlação técnica recolhida.
 - `EstadoIndisponivel`: serviço temporariamente inacessível, distinguido de erro de validação.
 - `FiltrosNaUrl`: filtros validados e reproduzíveis; aplicar e limpar voltam à primeira página.
-- `PaginaDoPainel`: moldura da tela — título de nível 1, descrição, ações, link de volta e largura máxima.
+- `PaginaDoPainel`: moldura da tela — título de nível 1, descrição, ações, navegação de retorno padronizada e largura máxima.
 - `GrupoDeAcoes`: preserva a ordem principal/secundária declarada e faz reflow sem sobreposição em largura estreita.
 - `BotaoLink` e `LinkTexto`: navegação dentro do painel pelo `Link` do roteador (sem `href` cru, `window.location` ou `pushState`).
 - `TabelaDeRegistros`: tabela paginada no servidor, navegável por teclado; falha usa texto e ícone além da cor. Abaixo de 900 px vira lista de cartões com o rótulo de cada coluna; aceita seleção de linhas que sobrevive à troca de página e um texto curto visível no botão da linha (`textoAbrir`).
