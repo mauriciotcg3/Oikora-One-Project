@@ -13,6 +13,7 @@ import Typography from '@mui/material/Typography'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { PaginaDoPainel } from '../../../shared/ui'
 import { listarPapeis, listarPermissoes, salvarPapel, type Papel, type Recusa } from '../api/acessos'
 import { agrupar } from '../lib/catalogo'
 
@@ -90,9 +91,12 @@ export function TelaPapeis(): ReactNode {
   }
 
   return (
-    <Box component="main" sx={{ p: 3, maxWidth: 960, mx: 'auto' }}>
+    <PaginaDoPainel
+      titulo={t('papeis.titulo')}
+      largura="media"
+      acoes={<Button onClick={() => { setSalvo(false); setEditando('novo') }}>{t('papeis.novo')}</Button>}
+    >
       <Stack spacing={2}>
-        <Typography variant="h1" sx={{ fontSize: '1.75rem' }}>{t('papeis.titulo')}</Typography>
         {salvo && <Alert severity="success">{t('papeis.salvoOk')}</Alert>}
         <List aria-label={t('papeis.titulo')}>
           {(papeis.data ?? []).map((papel) => (
@@ -101,7 +105,6 @@ export function TelaPapeis(): ReactNode {
             </ListItemButton>
           ))}
         </List>
-        <Box><Button onClick={() => { setSalvo(false); setEditando('novo') }}>{t('papeis.novo')}</Button></Box>
         {editando !== null && catalogo.data && (
           <EditorDePapel
             key={editando === 'novo' ? 'novo' : editando.uuid}
@@ -111,6 +114,6 @@ export function TelaPapeis(): ReactNode {
           />
         )}
       </Stack>
-    </Box>
+    </PaginaDoPainel>
   )
 }

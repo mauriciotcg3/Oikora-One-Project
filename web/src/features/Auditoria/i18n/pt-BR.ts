@@ -5,7 +5,7 @@ export const auditoriaPtBR = {
   erroTitulo: 'Auditoria indisponível', erro: 'Não foi possível carregar a auditoria. Tente de novo.', tentar: 'Tentar de novo',
   quando: 'Quando', campos: 'Campos alterados', metadados: 'Metadados', canal: 'Canal', codigoFalha: 'Código da falha',
   sucesso: 'Sucesso', falha: 'Falha', sistema: 'Sistema',
-  verDetalhes: 'Ver detalhes de {{evento}}', detalhesTecnicos: 'Detalhes técnicos', copiar: 'Copiar detalhes', fechar: 'Fechar',
+  detalhes: 'Detalhes', verDetalhes: 'Ver detalhes de {{evento}}', detalhesTecnicos: 'Detalhes técnicos', copiar: 'Copiar detalhes', fechar: 'Fechar',
   linhasPorPagina: 'Linhas por página', exibindo: '{{de}}–{{ate}} de {{total}}', paginaAnterior: 'Página anterior', proximaPagina: 'Próxima página',
   semRegistros: 'Nenhum registro encontrado', carregando: 'Carregando auditoria',
   eventos: {

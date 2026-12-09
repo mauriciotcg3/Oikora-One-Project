@@ -18,6 +18,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { registrarEventoUi } from '../../../shared/observabilidade'
+import { PaginaDoPainel } from '../../../shared/ui'
 import {
   aprovarSolicitacao, cancelarSolicitacao, catalogoSolicitavel, criarSolicitacao,
   listarEscoposDisponiveis, listarSolicitacoes, recusarSolicitacao, revogarConcessao,
@@ -153,8 +154,7 @@ export function TelaSolicitacoes({ podeAprovar = false }: { podeAprovar?: boolea
   const enviar = (evento: FormEvent): void => { evento.preventDefault(); criar.mutate() }
   const escopoValido = escopoTipo === 'organizacao' || escopoId !== ''
 
-  return <Box sx={{ maxWidth: 960 }}>
-    <Typography component="h1" variant="h4" gutterBottom>{t('solicitacoes.titulo')}</Typography>
+  return <PaginaDoPainel titulo={t('solicitacoes.titulo')}>
     {aviso && <Alert severity={aviso === t('solicitacoes.enviada') ? 'success' : 'warning'} sx={{ mb: 2 }}>{aviso}</Alert>}
     {(catalogo.isError || escopos.isError) && <Alert severity="error" sx={{ mb: 2 }}>Não foi possível carregar as opções do pedido.</Alert>}
     <Stack component="form" aria-label={t('solicitacoes.formulario')} onSubmit={enviar} spacing={2} sx={{ mb: 4 }}>
@@ -192,5 +192,5 @@ export function TelaSolicitacoes({ podeAprovar = false }: { podeAprovar?: boolea
       <EstadoLista carregando={aprovaveis.isLoading} falhou={aprovaveis.isError} vazio={aprovaveis.data?.length === 0} />
       {(aprovaveis.data ?? []).map((item) => <Cartao key={item.uuid} item={item} aprovavel aoMudar={(erro) => void recarregar(erro)} />)}
     </Stack>}
-  </Box>
+  </PaginaDoPainel>
 }

@@ -35,6 +35,8 @@ describe('pessoas', { timeout: 15_000 }, () => {
     const { roteador } = renderizarNaRota(<TelaPessoas />, TEXTOS, '/pessoas')
 
     expect(await screen.findByText('Ana Lima', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Pessoas' })).toBeInTheDocument()
+    expect(within(screen.getByRole('group', { name: 'Ações da página' })).getByRole('link', { name: 'Cadastrar pessoa' })).toBeInTheDocument()
     expect(screen.getByText('Membro')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Cadastrar pessoa' })).toHaveAttribute('href', '/pessoas/nova')
     await usuario.click(screen.getByRole('button', { name: 'Abrir ficha de Ana Lima' }))

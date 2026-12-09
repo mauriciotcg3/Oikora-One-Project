@@ -41,6 +41,7 @@ describe('acessos e convites', () => {
     const usuario = userEvent.setup()
     renderizarComProvedores(<TelaAcessos />, recursos)
 
+    expect(screen.getByRole('region', { name: 'Acessos ao painel' })).toBeInTheDocument()
     await usuario.type(screen.getByLabelText(/Buscar pessoa/), 'Clara')
     await usuario.click(screen.getByRole('button', { name: 'Buscar' }))
     await usuario.click(await screen.findByRole('combobox', { name: 'Pessoa' }))
