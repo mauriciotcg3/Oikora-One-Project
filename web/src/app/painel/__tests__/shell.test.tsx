@@ -4,7 +4,7 @@ import { createMemoryHistory } from '@tanstack/react-router'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { servidor } from '../../../test/servidor'
 import { criarClienteConsulta } from '../clienteConsulta'
 import { i18nPainel } from '../i18n'
@@ -144,5 +144,31 @@ describe('Shell do painel', () => {
 
     expect(await screen.findByRole('link', { name: 'Auditoria' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: 'Início' })).not.toHaveAttribute('aria-current')
+  })
+  it('o botão Sair encerra a sessão na API e volta ao login', async () => {
+    definirTela(true)
+    responderMe([])
+    let saiu = 0
+    servidor.use(
+      http.post('*/api/v1/auth/logout', () => {
+        saiu += 1
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    const original = window.location
+    const ir = vi.fn()
+    Object.defineProperty(window, 'location', { configurable: true, value: { ...original, assign: ir } })
+    try {
+      const usuario = userEvent.setup()
+      abrir('/painel/')
+      await screen.findByRole('heading', { name: 'Painel da igreja' }, { timeout: 5000 })
+
+      await usuario.click(screen.getByRole('button', { name: 'Sair do painel' }))
+
+      await waitFor(() => expect(ir).toHaveBeenCalledWith('/painel/login'))
+      expect(saiu).toBe(1)
+    } finally {
+      Object.defineProperty(window, 'location', { configurable: true, value: original })
+    }
   })
 })
