@@ -209,6 +209,8 @@ describe('dashboard operacional do início', () => {
     await waitFor(() => expect(screen.getByRole('group', { name: 'Pessoas acompanhadas' })).toHaveTextContent('22'))
     expect(cabecalhos).toEqual(expect.arrayContaining(['org-1', 'org-2']))
 
+    // O menu leva um instante para fechar e devolver o foco; um Tab antes disso só fecha o menu.
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Organização' })).toHaveFocus())
     await usuario.tab()
     expect(screen.getByRole('link', { name: 'Ver pessoas' })).toHaveFocus()
   })
