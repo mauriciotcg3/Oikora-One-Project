@@ -1,0 +1,28 @@
+# Pilha das jornadas do Playwright (T-45): o compose de dev com três diferenças. Uso, a partir da raiz:
+#   docker compose --env-file versoes.env -f compose.yaml -f compose-dev.yaml -f web/e2e/compose-e2e.yaml up -d --build --wait
+# Variável de ambiente do container vence o `.env` da API (o Dotenv do Laravel não sobrescreve).
+#
+# 1. Chaves de cifra dos campos sensíveis (T-09): o `.env.example` vem sem elas e o `api-preparar` só gera
+#    a APP_KEY. Aqui vão as mesmas chaves fixas do `phpunit.xml`, só para dados fictícios.
+# 2. A elevação do painel expira com 1 minuto sem uso (OIK-ADR-0003 §9 usa 120), para a jornada de
+#    elevação não esperar duas horas.
+# 3. Dados fictícios exclusivos das jornadas, carregados na preparação.
+x-chaves-de-teste: &chaves-de-teste
+  OIKORA_CHAVE_CAMPOS: "base64:dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHQ="
+  OIKORA_CHAVE_HMAC_CPF: "hmac-cpf-apenas-para-testes"
+
+services:
+  api-preparar:
+    environment:
+      <<: *chaves-de-teste
+      OIKORA_SEED_E2E: "true"
+  api:
+    environment:
+      <<: *chaves-de-teste
+      OIKORA_ELEVACAO_OCIOSA_MINUTOS: "1"
+  worker-codigos:
+    environment: *chaves-de-teste
+  worker-geral:
+    environment: *chaves-de-teste
+  scheduler:
+    environment: *chaves-de-teste

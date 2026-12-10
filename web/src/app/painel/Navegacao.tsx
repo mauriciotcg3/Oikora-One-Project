@@ -1,4 +1,5 @@
 import List from '@mui/material/List'
+import ListItem from '@mui/material/ListItem'
 import ListItemButton from '@mui/material/ListItemButton'
 import ListItemIcon from '@mui/material/ListItemIcon'
 import ListItemText from '@mui/material/ListItemText'
@@ -64,31 +65,33 @@ export function Navegacao({ tem, aoNavegar }: Props): ReactNode {
       <List sx={{ display: 'grid', gap: 0.25, px: 1.5 }}>
         {itensVisiveis(tem).map((item) => {
           const Icone = ICONES[item.chave]
+          // Cada link num <li>: a lista só pode ter itens de lista como filhos (axe `list`, T-45).
           return (
-            <ListItemButton
-              key={item.chave}
-              component={Link}
-              to={item.para}
-              activeOptions={{ exact: true }}
-              onClick={aoNavegar}
-              sx={{
-                borderRadius: 999,
-                minHeight: 44,
-                color: 'text.secondary',
-                '& .MuiListItemText-primary': { fontWeight: 500 },
-                '&:hover': { color: 'text.primary' },
-                '&[aria-current="page"]': {
-                  bgcolor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.12)',
-                  color: 'primary.main',
-                  '& .MuiListItemText-primary': { fontWeight: 600 },
-                },
-              }}
-            >
-              <ListItemIcon sx={{ minWidth: 36, color: 'inherit' }}>
-                <Icone />
-              </ListItemIcon>
-              <ListItemText primary={t(`shell.itens.${item.chave}`)} />
-            </ListItemButton>
+            <ListItem key={item.chave} disablePadding>
+              <ListItemButton
+                component={Link}
+                to={item.para}
+                activeOptions={{ exact: true }}
+                onClick={aoNavegar}
+                sx={{
+                  borderRadius: 999,
+                  minHeight: 44,
+                  color: 'text.secondary',
+                  '& .MuiListItemText-primary': { fontWeight: 500 },
+                  '&:hover': { color: 'text.primary' },
+                  '&[aria-current="page"]': {
+                    bgcolor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.12)',
+                    color: 'primary.main',
+                    '& .MuiListItemText-primary': { fontWeight: 600 },
+                  },
+                }}
+              >
+                <ListItemIcon sx={{ minWidth: 36, color: 'inherit' }}>
+                  <Icone />
+                </ListItemIcon>
+                <ListItemText primary={t(`shell.itens.${item.chave}`)} />
+              </ListItemButton>
+            </ListItem>
           )
         })}
       </List>
