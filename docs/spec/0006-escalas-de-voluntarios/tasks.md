@@ -28,7 +28,7 @@ As ondas seguem as dependências; dentro de uma onda as tasks não compartilham 
 - **Onda:** W1
 - **Depende de:** nenhuma
 - **Arquivos de saída:** `api/app/Modules/Identidade/IdentidadeServiceProvider.php`, `api/app/Modules/Identidade/Presentation/AtorMembro.php`, `api/app/Modules/Identidade/Presentation/rotas-membro.php`, `api/app/Modules/Identidade/Contracts/AcessoDeMembro.php`, `api/app/Modules/Identidade/Infrastructure/AcessoDeMembroPostgres.php`, `api/tests/Feature/Identidade/AreaMembroTest.php`
-- **Status:** Pendente
+- **Status:** Codificada em W1 — grupo `membro`, `AtorMembro` e Contract `AcessoDeMembro`; `composer gate` verde em 10/12/2026
 - **Detalhe:** [tasks/T-01.md](tasks/T-01.md)
 
 ## T-02 — Catálogos: permissões, papéis prontos e eventos de auditoria das escalas
@@ -36,7 +36,7 @@ As ondas seguem as dependências; dentro de uma onda as tasks não compartilham 
 - **Onda:** W1
 - **Depende de:** nenhuma
 - **Arquivos de saída:** `api/app/Modules/Autorizacao/Domain/Permissao.php`, `api/app/Modules/Autorizacao/Application/CriarPapeisProntos.php`, `api/app/Modules/Autorizacao/Infrastructure/Database/Migrations/2026_12_08_000100_permissoes_escalas_nos_papeis_prontos.php`, `api/app/Modules/Auditoria/Domain/EventoAuditoria.php`, `api/tests/Feature/Autorizacao/PermissoesEscalasTest.php`
-- **Status:** Pendente
+- **Status:** Codificada em W1 — permissões, papéis prontos e eventos de auditoria; `composer gate` verde em 10/12/2026
 - **Detalhe:** [tasks/T-02.md](tasks/T-02.md)
 
 ## T-03 — Tipos de aviso das escalas e seus textos
@@ -44,7 +44,7 @@ As ondas seguem as dependências; dentro de uma onda as tasks não compartilham 
 - **Onda:** W1
 - **Depende de:** nenhuma
 - **Arquivos de saída:** `api/app/Modules/Avisos/Domain/TipoAviso.php`, `api/app/Modules/Avisos/Infrastructure/TextosDeAviso.php`, `api/app/Modules/Avisos/Application/TextosDaCaixa.php`, `api/tests/Feature/Avisos/TiposAvisoEscalasTest.php`
-- **Status:** Pendente
+- **Status:** Codificada em W1 — 29 tipos de aviso com texto e destino; `composer gate` verde em 10/12/2026
 - **Detalhe:** [tasks/T-03.md](tasks/T-03.md)
 
 ## T-04 — Esqueleto dos módulos Programação e Escalas (providers, rotas por varredura, rotinas)
@@ -52,7 +52,7 @@ As ondas seguem as dependências; dentro de uma onda as tasks não compartilham 
 - **Onda:** W1
 - **Depende de:** nenhuma
 - **Arquivos de saída:** `api/bootstrap/providers.php`, `api/routes/console.php`, `api/app/Modules/Programacao/ProgramacaoServiceProvider.php`, `api/app/Modules/Escalas/EscalasServiceProvider.php`, `api/app/Modules/Programacao/Infrastructure/Rotina.php`, `api/app/Modules/Escalas/Infrastructure/Rotina.php`, `api/app/Modules/Programacao/Infrastructure/Console/RodarRotinas.php`, `api/app/Modules/Escalas/Infrastructure/Console/RodarRotinas.php`, `api/tests/Arquitetura/FronteirasEscalasTest.php`, `api/tests/Feature/Escalas/EsqueletoTest.php`
-- **Status:** Pendente
+- **Status:** Codificada em W1 — módulos com varredura, rotinas e fronteiras; `composer gate` verde em 10/12/2026
 - **Detalhe:** [tasks/T-04.md](tasks/T-04.md)
 
 ## T-05 — Pedido de vínculo à igreja (API)

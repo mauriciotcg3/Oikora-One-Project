@@ -1053,6 +1053,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/membro/sessao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pessoa e organização de quem está na área do membro. Só ids públicos */
+        get: operations["presentation.sessaoMembro"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/painel/solicitacoes-permissao": {
         parameters: {
             query?: never;
@@ -1343,7 +1360,7 @@ export interface components {
          * EventoAuditoria
          * @enum {string}
          */
-        EventoAuditoria: "pessoa.criada" | "pessoa.atualizada" | "pessoa.excluida" | "pessoa.recuperada" | "pessoa.purgada" | "pessoa.mesclada" | "pessoa.mesclagem_desfeita" | "pessoa.transferencia_solicitada" | "pessoa.transferencia_aprovada" | "pessoa.transferencia_recusada" | "pessoa.importacao_concluida" | "pessoa.importacao_desfeita" | "pessoas.lista_valor_criado" | "pessoas.lista_valor_atualizado" | "pessoas.obrigatorios_atualizados" | "exportacao.pedida" | "exportacao.concluida" | "exportacao.negada" | "avisos.whatsapp_numero_ligado" | "avisos.whatsapp_numero_desligado" | "acesso.convite_emitido" | "acesso.convite_revogado" | "acesso.concedido" | "acesso.revogado" | "autorizacao.papel_criado" | "autorizacao.papel_atualizado" | "autorizacao.atribuicao_concedida" | "autorizacao.atribuicao_revogada" | "authz.escalation_blocked" | "authz.last_admin_blocked" | "suporte.autorizacao_criada" | "suporte.autorizacao_revogada" | "suporte.autorizacao_expirada" | "auth.elevacao" | "authz.permission_requested" | "authz.permission_request_cancelled" | "authz.permission_request_approved" | "authz.permission_request_rejected" | "authz.permission_grant_revoked" | "authz.permission_grant_expired" | "organizacao.configurada" | "organizacao.igreja_criada" | "organizacao.igreja_atualizada";
+        EventoAuditoria: "pessoa.criada" | "pessoa.atualizada" | "pessoa.excluida" | "pessoa.recuperada" | "pessoa.purgada" | "pessoa.mesclada" | "pessoa.mesclagem_desfeita" | "pessoa.transferencia_solicitada" | "pessoa.transferencia_aprovada" | "pessoa.transferencia_recusada" | "pessoa.importacao_concluida" | "pessoa.importacao_desfeita" | "pessoas.lista_valor_criado" | "pessoas.lista_valor_atualizado" | "pessoas.obrigatorios_atualizados" | "exportacao.pedida" | "exportacao.concluida" | "exportacao.negada" | "avisos.whatsapp_numero_ligado" | "avisos.whatsapp_numero_desligado" | "acesso.convite_emitido" | "acesso.convite_revogado" | "acesso.concedido" | "acesso.revogado" | "autorizacao.papel_criado" | "autorizacao.papel_atualizado" | "autorizacao.atribuicao_concedida" | "autorizacao.atribuicao_revogada" | "authz.escalation_blocked" | "authz.last_admin_blocked" | "suporte.autorizacao_criada" | "suporte.autorizacao_revogada" | "suporte.autorizacao_expirada" | "auth.elevacao" | "authz.permission_requested" | "authz.permission_request_cancelled" | "authz.permission_request_approved" | "authz.permission_request_rejected" | "authz.permission_grant_revoked" | "authz.permission_grant_expired" | "organizacao.configurada" | "organizacao.igreja_criada" | "organizacao.igreja_atualizada" | "ministerio.criado" | "ministerio.alterado" | "ministerio.desativado" | "ministerio.excluido" | "ministerio.cargo_ocupado" | "ministerio.cargo_desocupado" | "ministerio.delegacao_concedida" | "ministerio.delegacao_retirada" | "escala.publicada" | "escala.alterada" | "escala.cancelada" | "escala.voltou_rascunho" | "culto.cancelado" | "programacao.dia_bloqueado" | "programacao.dia_desbloqueado" | "membro.vinculo_aprovado" | "membro.vinculo_recusado";
         /** LoginRequest */
         LoginRequest: {
             identificador: string;
@@ -1359,7 +1376,7 @@ export interface components {
          * Permissao
          * @enum {string}
          */
-        Permissao: "organizacao.configurar" | "igrejas.gerir" | "acessos.gerir" | "papeis.gerir" | "auditoria.ver" | "avisos.whatsapp.gerir" | "pessoas.configurar" | "permissoes.solicitacoes.aprovar" | "pessoas.ver" | "pessoas.criar" | "pessoas.editar" | "pessoas.excluir" | "pessoas.exportar" | "pessoas.mesclar" | "pessoas.transferencias.solicitar" | "pessoas.transferencias.aprovar" | "pessoas.sensiveis.saude.ver" | "pessoas.sensiveis.saude.editar" | "pessoas.sensiveis.documentos.ver" | "pessoas.sensiveis.documentos.editar" | "pessoas.sensiveis.contatos.ver" | "pessoas.sensiveis.contatos.editar" | "pessoas.sensiveis.fe.ver" | "pessoas.sensiveis.fe.editar";
+        Permissao: "organizacao.configurar" | "igrejas.gerir" | "acessos.gerir" | "papeis.gerir" | "auditoria.ver" | "avisos.whatsapp.gerir" | "pessoas.configurar" | "permissoes.solicitacoes.aprovar" | "pessoas.ver" | "pessoas.criar" | "pessoas.editar" | "pessoas.excluir" | "pessoas.exportar" | "pessoas.mesclar" | "pessoas.transferencias.solicitar" | "pessoas.transferencias.aprovar" | "pessoas.sensiveis.saude.ver" | "pessoas.sensiveis.saude.editar" | "pessoas.sensiveis.documentos.ver" | "pessoas.sensiveis.documentos.editar" | "pessoas.sensiveis.contatos.ver" | "pessoas.sensiveis.contatos.editar" | "pessoas.sensiveis.fe.ver" | "pessoas.sensiveis.fe.editar" | "vinculos.decidir" | "ministerios.gerir" | "ministerios.membros.gerir" | "programacao.gerir" | "programacao.bloqueios.todas" | "escalas.gerir" | "escalas.relatorios.ver" | "escalas.clima.ver";
         /**
          * Situacao
          * @description Situação da pessoa (RN-06, RN-07): sem valor gravado, está ativa. A inativação não muda o vínculo.
@@ -1371,7 +1388,7 @@ export interface components {
          * @description Catálogo de tipos de aviso desta Spec (OIK-ADR-0008 §1, §12; plan.md §3.6). Códigos não passam por aqui: têm a via estreita da fila `codigos`. Cada tipo define categoria, obrigatoriedade, canais e ordem, janela diurna e reenvio pelo próximo canal (RN-21).
          * @enum {string}
          */
-        TipoAviso: "convite.painel" | "servico.transferencia_solicitada" | "servico.transferencia_decidida" | "servico.exportacao_pronta" | "servico.limite_whatsapp_alerta" | "servico.limite_whatsapp_atingido";
+        TipoAviso: "convite.painel" | "servico.transferencia_solicitada" | "servico.transferencia_decidida" | "servico.exportacao_pronta" | "servico.limite_whatsapp_alerta" | "servico.limite_whatsapp_atingido" | "servico.vinculo_decidido" | "servico.escala_publicada" | "servico.escala_lembrete" | "servico.escala_cobranca" | "servico.escala_recusa_lider" | "servico.escala_sem_resposta_lider" | "servico.escala_cancelada" | "servico.vaga_aberta" | "servico.pesquisa_disponibilidade" | "servico.troca_proposta" | "servico.troca_aceita" | "servico.troca_expirada" | "servico.troca_aprovacao" | "servico.cargo_atribuido" | "servico.cargo_retirado" | "servico.delegacao_concedida" | "servico.delegacao_retirada" | "servico.pedido_servir" | "servico.pedido_servir_decidido" | "servico.aviso_ministerio" | "servico.agradecimento" | "servico.aniversario_equipe" | "servico.parabens" | "servico.piloto" | "servico.resumo_semanal" | "servico.relatorio_mensal" | "servico.clima_aberta" | "servico.clima_lembrete" | "servico.pessoa_saiu_escala";
         /**
          * TipoJornada
          * @enum {string}
@@ -4434,6 +4451,45 @@ export interface operations {
                         filas: {
                             [key: string]: number;
                         };
+                    };
+                };
+            };
+        };
+    };
+    "presentation.sessaoMembro": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            pessoa: {
+                                id: string;
+                            };
+                            organizacao: {
+                                id: string;
+                            };
+                        };
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "sem_acesso_membro";
                     };
                 };
             };

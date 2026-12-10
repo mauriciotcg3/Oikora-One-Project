@@ -1,6 +1,6 @@
 # Módulo: Autorização
 
-**Última atualização:** 2026-11-08
+**Última atualização:** 2026-12-10
 **Arquivos principais:** `api/app/Modules/Autorizacao/**`
 
 ## Visão geral
@@ -21,6 +21,7 @@ Define o catálogo fechado de permissões e calcula, a cada chamada, em quais ig
 | RN-24 | Qualquer acesso ativo pede permissões temporárias (escopo, justificativa, 1 a 72 h); o pedido não dá capacidade. Governança (`papeis.gerir`, `acessos.gerir`), exportação e a própria aprovação não são solicitáveis (422 `permissao_nao_solicitavel`; duração fora da faixa, 422 `duracao_concessao_invalida`). Sensível exige `categoria_sensivel` igual à da permissão e aparece na resposta e na auditoria. | `SolicitarPermissaoAction`; `Permissao::solicitavel`/`categoriaSensivel` | OIK-SPEC-0001 T-47; OIK-ADR-0012 §2, §5, §6; CA-31 |
 | RN-24.1 | Só administrador (papel de sistema) com `permissoes.solicitacoes.aprovar` decide; o pedido é aprovado inteiro ou recusado com justificativa. Autoaprovação → 403 `autoaprovacao_negada`; permissão ou escopo fora do alcance de quem decide → 403 `escalada_bloqueada` + `authz.escalation_blocked`. A linha fica travada na decisão; decisão sobre pedido já decidido ou com `versao` antiga → 409 `solicitacao_permissao_alterada`; o banco garante uma concessão por pedido. | `AprovarSolicitacaoAction`, `RecusarSolicitacaoAction`, `Decisoes` | OIK-SPEC-0001 T-47; OIK-ADR-0012 §4, §8, §9 |
 | RN-24.2 | A concessão vigente (`inicia_em` ≤ agora < `expira_em`, sem revogação) entra no alcance como uma atribuição; vencida ou revogada deixa de valer na leitura seguinte, pelo relógio do banco, sem job nem cache. Concessão sozinha não satisfaz a exigência de papel do painel. Quem pediu cancela o próprio pedido pendente; o administrador revoga concessão vigente. | `AtribuicoesDePermissaoPostgres::doAcesso`; `CancelarSolicitacaoAction`; `RevogarConcessaoAction` | OIK-SPEC-0001 T-47; OIK-ADR-0012 §7, §10 |
+| — | Permissões das escalas: `vinculos.decidir`, `ministerios.gerir`, `ministerios.membros.gerir`, `programacao.gerir`, `programacao.bloqueios.todas` (só no escopo da organização), `escalas.gerir`, `escalas.relatorios.ver` e `escalas.clima.ver`. O papel Administrador tem todas; a Secretaria, todas menos `programacao.bloqueios.todas`. Só `escalas.relatorios.ver` pode ser pedida por concessão temporária. | `Permissao`; `CriarPapeisProntos`; migration `2026_12_08_000100` | OIK-SPEC-0006 T-02; OIK-ADR-0017 §4 |
 
 ## Interfaces / contratos expostos
 
@@ -63,6 +64,7 @@ Define o catálogo fechado de permissões e calcula, a cada chamada, em quais ig
 
 | Data | Mudança | Origem (task/spec/adr) |
 |---|---|---|
+| 2026-12-10 | Permissões das escalas no catálogo e nos papéis prontos das organizações existentes. | OIK-SPEC-0006 T-02 |
 | 2026-11-23 | Contract `PapeisProntos` (Administrador e Secretaria do provisionamento) e `QuemPode::naOrganizacao` (sem ator, para jobs). | OIK-SPEC-0001 T-23, T-20 |
 | 2026-11-08 | Criação do catálogo, persistência de papéis/atribuições, alcance, Policy e guard arquitetural. | OIK-SPEC-0001 T-13 |
 | 2026-11-10 | Gestão de papéis e atribuições com travas e auditoria; grupo de middleware `painel` (`ResolverAtor`) e Contract `AlcanceAtual` por requisição. | OIK-SPEC-0001 T-15 |
