@@ -11,10 +11,12 @@ use App\Modules\Identidade\Application\EmissaoDeCodigos;
 use App\Modules\Identidade\Application\EventosAutenticacao;
 use App\Modules\Identidade\Application\ExigenciaDeDoisFatores;
 use App\Modules\Identidade\Application\Totp;
+use App\Modules\Identidade\Contracts\AcessoDeMembro;
 use App\Modules\Identidade\Contracts\AcessosDaOrganizacao;
 use App\Modules\Identidade\Contracts\CodigosDeIdentidade;
 use App\Modules\Identidade\Contracts\ContatosDaConta;
 use App\Modules\Identidade\Contracts\ConviteDoProvisionamento;
+use App\Modules\Identidade\Infrastructure\AcessoDeMembroPostgres;
 use App\Modules\Identidade\Infrastructure\AcessosDaContaPostgres;
 use App\Modules\Identidade\Infrastructure\AcessosDaOrganizacaoPostgres;
 use App\Modules\Identidade\Infrastructure\CodigosPostgres;
@@ -28,6 +30,7 @@ use App\Modules\Identidade\Infrastructure\ProvedorDeContas;
 use App\Modules\Identidade\Infrastructure\ResolvedorOrganizacaoSessao;
 use App\Modules\Identidade\Infrastructure\TotpGoogle2fa;
 use App\Modules\Identidade\Presentation\AbrirSessao;
+use App\Modules\Identidade\Presentation\AtorMembro;
 use App\Modules\Identidade\Presentation\ConvitesController;
 use App\Modules\Identidade\Presentation\ElevacaoController;
 use App\Modules\Identidade\Presentation\ElevacaoPainel;
@@ -53,6 +56,7 @@ class IdentidadeServiceProvider extends ServiceProvider
         Fortify::ignoreRoutes();
 
         $this->app->bind(Contas::class, ContasPostgres::class);
+        $this->app->bind(AcessoDeMembro::class, AcessoDeMembroPostgres::class);
         $this->app->bind(AcessosDaOrganizacao::class, AcessosDaOrganizacaoPostgres::class);
         $this->app->bind(ContatosDaConta::class, ContatosDaContaPostgres::class);
         $this->app->bind(Codigos::class, CodigosPostgres::class);
@@ -100,6 +104,11 @@ class IdentidadeServiceProvider extends ServiceProvider
             Route::get('{token}', [ConvitesController::class, 'mostrar'])->where('token', '[A-Za-z0-9]{48}');
             Route::post('{token}/aceitar', [ConvitesController::class, 'aceitar'])->where('token', '[A-Za-z0-9]{48}');
         });
+
+        // Área do membro (OIK-ADR-0019 §2): sessão, organização ativa e a Pessoa do acesso como ator, sem papel
+        // nem elevação. Os módulos usam o grupo pelo nome, como o `painel`.
+        Route::middlewareGroup('membro', ['web', 'auth:web', AtorMembro::class]);
+        Route::middleware('membro')->prefix('api/v1/membro')->group(__DIR__.'/Presentation/rotas-membro.php');
 
         if ($this->app->runningInConsole()) {
             $this->commands([ExpirarConvites::class]);

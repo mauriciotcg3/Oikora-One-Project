@@ -15,3 +15,6 @@ Schedule::command('avisos:criar-particoes')->monthlyOn(20, '03:00')->onOneServer
 Schedule::command('convites:expirar')->dailyAt('03:30')->onOneServer();
 Schedule::command('pessoas:purgar-lixeira')->dailyAt('04:00')->onOneServer();
 Schedule::command('jornadas:expirar-rascunhos')->dailyAt('04:30')->onOneServer();
+// Cada módulo roda as próprias rotinas, por organização e no fuso dela (OIK-ADR-0018 §5).
+Schedule::command('programacao:rotinas')->dailyAt('05:00')->onOneServer()->withoutOverlapping();
+Schedule::command('escalas:rotinas')->everyFifteenMinutes()->onOneServer()->withoutOverlapping();

@@ -28,3 +28,7 @@ substitua).
 | [OIK-ADR-0014](0014-padrao-de-experiencia-da-interface.md) | Padrão de experiência da interface sobre MUI | Aceito |
 | [OIK-ADR-0015](0015-registro-de-tentativas-recusadas-na-auditoria.md) | Registro de tentativas que falham na auditoria | Aceito |
 | [OIK-ADR-0016](0016-rascunhos-de-jornada-no-servidor.md) | Rascunhos de jornada guiada no servidor | Aceito |
+| [OIK-ADR-0017](0017-lideranca-de-ministerio-pelo-cargo.md) | Liderança de ministério pelo cargo, com delegação e hierarquia | Aceito |
+| [OIK-ADR-0018](0018-modulos-programacao-e-escalas.md) | Módulos Programação e Escalas | Aceito |
+| [OIK-ADR-0019](0019-escalas-na-area-do-membro.md) | Escala e painel do líder na área do membro (web), sem Web Push | Aceito |
+| [OIK-ADR-0020](0020-anonimato-da-pesquisa-de-clima.md) | Anonimato da pesquisa de clima | Aceito |

@@ -43,7 +43,7 @@ final readonly class RegistrarAvisos implements Avisos
                  returning id, created_at',
                 [
                     (string) Str::uuid(), $organizacaoId, $tipo->value, $destinatario->contaId, $destinatario->pessoaId,
-                    $destinatario->chave(), $referencia->tipo, $referencia->id, $chave, $destinatario->destino, $agora, $agora,
+                    $destinatario->chave(), $referencia->tipo, $referencia->id, $chave, $destinatario->destino ?? $tipo->destinoPadrao(), $agora, $agora,
                 ],
             );
 

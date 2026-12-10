@@ -1,6 +1,6 @@
 # Módulo: Avisos
 
-**Última atualização:** 2026-11-20
+**Última atualização:** 2026-12-10
 **Arquivos principais:** `api/app/Modules/Avisos/**`, `api/config/oikora.php`, `compose.yaml` (serviços `worker-codigos` e `worker-geral`)
 
 ## Visão geral
@@ -28,6 +28,7 @@ Entrega mensagens para fora do sistema. Códigos de identidade (2FA e recuperaç
 | — | Cada adapter real classifica o erro do provedor: timeout, 429, 5xx e limites de taxa da Meta são temporários; número sem WhatsApp, e-mail inválido ou inativo, template rejeitado, credencial inválida e conta sem pagamento são definitivos. Credencial ausente é definitiva (`provedor_nao_configurado`), sem chamar a rede. | `Infrastructure/Canais/{Postmark,MetaWhatsApp,Twilio}/*Codigos.php` | OIK-SPEC-0001 T-11; OIK-ADR-0008 §3 |
 | — | Caixa de avisos (`GET /avisos`, `GET /avisos/nao-lidos`, `POST /avisos/{id}/lido`, `POST /avisos/lidos`): só os avisos da conta na organização ativa, paginados (25/50/100); o texto é montado na leitura (`TextosDaCaixa`, só com o nome da organização). Preferências em `GET|PUT /conta/preferencias-aviso`. | `CaixaAvisosController`; `PreferenciasAvisoController` | OIK-SPEC-0001 T-20; OIK-ADR-0008 §7, §13 |
 | — | `uso_mensageria` soma cada envio aceito por mês (fuso da organização), canal e categoria, com custo pela tabela `oikora.avisos.precos` (zero por ora). Com `limite_whatsapp_mensal`, 80% avisa quem tem `organizacao.configurar` no escopo da organização (`servico.limite_whatsapp_alerta`) e 100% avisa o corte (`servico.limite_whatsapp_atingido`), um por mês; daí serviço e automáticas saem por e-mail e convite continua. Os avisos do limite só usam e-mail. Sem limite, não há corte. | `UsoDeMensageria`; `LimiteDeWhatsApp`; `CaixaDeSaida` | OIK-SPEC-0001 T-20; OIK-ADR-0008 §16 |
+| — | Avisos das escalas: 29 tipos de serviço (`servico.escala_*`, `servico.troca_*`, `servico.vaga_aberta` etc.) com texto próprio, só com o nome da organização. Sem destino informado, o aviso leva a `TipoAviso::destinoPadrao()`, sempre em `/membro`, onde é preciso entrar; não há link público. | `TipoAviso`; `TextosDaCaixa`; `RegistrarAvisos` | OIK-SPEC-0006 T-03; OIK-ADR-0019 §4, §5; OIK-ADR-0008 §7 |
 
 ## Interfaces / contratos expostos
 | Contract | Uso |
@@ -60,6 +61,7 @@ Cada canal de código implementa `CanalDeEmail`, `CanalDeWhatsApp` ou `CanalDeSm
 - **Métricas expostas:** nenhuma ainda (T-06).
 
 ## Pontos em aberto / riscos conhecidos
+- ⚠️ Cada tipo novo das escalas precisa de um template aprovado na Meta (nome = tipo com `_` no lugar do ponto) antes de sair por WhatsApp; as telas de `/membro` chegam a partir da OIK-SPEC-0006 T-11.
 - ⚠️ Os adapters reais de código foram testados só com HTTP falso. Antes do deploy: credenciais em cada ambiente, template `authentication` aprovado na conta da plataforma e um envio de verificação por canal.
 - ⚠️ `CanalFalso` grava o código em claro em `storage/app/private/codigos-dev.log`, só com `APP_ENV=local`.
 - ⚠️ Avisos e Identidade dependem um do outro pelos Contracts: Identidade pede o envio, Avisos lê o código.
@@ -71,6 +73,7 @@ Cada canal de código implementa `CanalDeEmail`, `CanalDeWhatsApp` ou `CanalDeSm
 ## Changelog
 | Data | Mudança | Origem (task/spec/adr) |
 |---|---|---|
+| 2026-12-10 | Tipos e textos dos avisos das escalas e destino padrão por tipo. | OIK-SPEC-0006 T-03 |
 | 2026-11-25 | OAuth do número oficial de WhatsApp da organização, token cifrado, catálogo de templates e desligamento seguro. | OIK-SPEC-0001 T-21 |
 | 2026-11-23 | Caixa de avisos, preferências, `uso_mensageria` e limite mensal de WhatsApp; Contract `AvisosDaPessoa` para o removedor. | OIK-SPEC-0001 T-20, T-35 |
 | 2026-11-07 | Criação do módulo, com a entrega de códigos e adapters falsos. | OIK-SPEC-0001 T-11 (recorte) |

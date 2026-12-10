@@ -28,10 +28,21 @@ enum Permissao: string
     case ContatosEditar = 'pessoas.sensiveis.contatos.editar';
     case FeVer = 'pessoas.sensiveis.fe.ver';
     case FeEditar = 'pessoas.sensiveis.fe.editar';
+    // Escalas e programação, para a secretaria (OIK-ADR-0017 §4). Valem no escopo da igreja, menos
+    // `programacao.bloqueios.todas`, que só vale no escopo da organização.
+    case VinculosDecidir = 'vinculos.decidir';
+    case MinisteriosGerir = 'ministerios.gerir';
+    case MinisteriosMembrosGerir = 'ministerios.membros.gerir';
+    case ProgramacaoGerir = 'programacao.gerir';
+    case ProgramacaoBloqueiosTodas = 'programacao.bloqueios.todas';
+    case EscalasGerir = 'escalas.gerir';
+    case EscalasRelatoriosVer = 'escalas.relatorios.ver';
+    case EscalasClimaVer = 'escalas.clima.ver';
 
     /**
      * Pode ser pedida por concessão temporária (OIK-ADR-0012 §6): governança e exportação, não. A
-     * própria aprovação de solicitações também não, para ninguém decidir pedidos por concessão.
+     * própria aprovação de solicitações também não, para ninguém decidir pedidos por concessão. Das
+     * escalas, só a consulta aos relatórios (OIK-SPEC-0006 T-02).
      */
     public function solicitavel(): bool
     {
@@ -40,6 +51,13 @@ enum Permissao: string
             self::AcessosGerir,
             self::PessoasExportar,
             self::SolicitacoesPermissaoAprovar,
+            self::VinculosDecidir,
+            self::MinisteriosGerir,
+            self::MinisteriosMembrosGerir,
+            self::ProgramacaoGerir,
+            self::ProgramacaoBloqueiosTodas,
+            self::EscalasGerir,
+            self::EscalasClimaVer,
         ], true);
     }
 
@@ -71,6 +89,14 @@ enum Permissao: string
             self::ContatosEditar => 'Editar contatos',
             self::FeVer => 'Ver dados de fé',
             self::FeEditar => 'Editar dados de fé',
+            self::VinculosDecidir => 'Decidir pedidos de vínculo',
+            self::MinisteriosGerir => 'Gerir ministérios e cargos',
+            self::MinisteriosMembrosGerir => 'Gerir membros dos ministérios',
+            self::ProgramacaoGerir => 'Gerir cultos e programação',
+            self::ProgramacaoBloqueiosTodas => 'Bloquear datas em todas as igrejas',
+            self::EscalasGerir => 'Montar escalas',
+            self::EscalasRelatoriosVer => 'Ver relatórios de escalas',
+            self::EscalasClimaVer => 'Ver pesquisa de clima',
         };
     }
 
@@ -79,6 +105,7 @@ enum Permissao: string
         return match (true) {
             str_starts_with($this->value, 'pessoas.sensiveis.') => 'Dados sensíveis',
             str_starts_with($this->value, 'pessoas.') => 'Pessoas',
+            preg_match('/^(vinculos|ministerios|programacao|escalas)\./', $this->value) === 1 => 'Escalas',
             default => 'Administração',
         };
     }
