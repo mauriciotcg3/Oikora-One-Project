@@ -67,7 +67,7 @@ export function TelaWhatsapp(): ReactNode {
   const idPassos = useId()
 
   return (
-    <PaginaDoPainel titulo={t('whatsapp.titulo')} descricao={t('whatsapp.descricao')} largura="estreita">
+    <PaginaDoPainel titulo={t('whatsapp.titulo')} descricao={t('whatsapp.descricao')}>
       {desligar.isSuccess && <EstadoSucesso titulo={t('whatsapp.desconectado')} texto={t('whatsapp.desconectadoTexto')} />}
       <Paper component="section" aria-labelledby={idPassos} variant="outlined" sx={{ p: { xs: 2, md: 3 }, borderRadius: 4, display: 'grid', gap: 2.5 }}>
         <Typography id={idPassos} component="h2" variant="h2">
@@ -184,7 +184,6 @@ export function TelaAvisos(): ReactNode {
     <PaginaDoPainel
       titulo={t('caixa.titulo')}
       descricao={t('caixa.descricao')}
-      largura="media"
       acoes={
         <Button variant="outlined" onClick={() => todos.mutate()} disabled={naoLidos === 0 || todos.isPending}>
           {t('caixa.marcarTodos')}
