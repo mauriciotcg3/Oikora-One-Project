@@ -81,7 +81,7 @@ export function ListaDeRegistros<L extends { id: string; falha?: boolean }>({
                     slotProps={{ input: { 'aria-label': selecao.rotuloLinha(linha) } }}
                   />
                 )}
-                <Box sx={{ minWidth: 0, fontWeight: 600 }}>
+                <Box sx={{ minWidth: 0, fontWeight: 600, overflowWrap: 'anywhere' }}>
                   {linha.falha && (
                     <Box component="span" sx={{ color: 'error.main', mr: 1 }}>
                       {textoFalha}
@@ -100,7 +100,16 @@ export function ListaDeRegistros<L extends { id: string; falha?: boolean }>({
                       <Typography component="dt" variant="body2" color="text.secondary">
                         {coluna.rotulo}
                       </Typography>
-                      <Typography component="dd" variant="body2" sx={{ m: 0, minWidth: 0 }}>
+                      <Typography
+                        component="dd"
+                        variant="body2"
+                        sx={{
+                          m: 0,
+                          minWidth: 0,
+                          overflowWrap: 'anywhere',
+                          textAlign: coluna.tipo === 'numero' ? 'right' : coluna.tipo === 'data' ? 'center' : 'left',
+                        }}
+                      >
                         {coluna.valor(linha)}
                       </Typography>
                     </Box>

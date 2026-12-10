@@ -3,6 +3,9 @@
 return [
     'versao' => env('OIKORA_VERSAO', 'dev'),
 
+    // Dados das jornadas críticas, habilitados apenas no compose E2E.
+    'seed_e2e' => filter_var(env('OIKORA_SEED_E2E', false), FILTER_VALIDATE_BOOL),
+
     // Segredos próprios dos campos sensíveis (OIK-ADR-0004 §8), nunca derivados da APP_KEY.
     'cifra' => [
         'campos' => [

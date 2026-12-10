@@ -37,6 +37,7 @@ describe('cadastro do 2FA', () => {
     const usuario = userEvent.setup()
     renderizarComProvedores(<CadastroDoisFatores aoConcluir={aoConcluir} />, recursos)
 
+    expect(screen.getByRole('main')).toContainElement(screen.getByRole('region', { name: 'Ative a verificação em duas etapas' }))
     await usuario.type(screen.getByLabelText(/Sua senha/), 'errada')
     await usuario.click(screen.getByRole('button', { name: 'Continuar' }))
     expect(await screen.findByText('Senha incorreta.')).toBeInTheDocument()
@@ -64,6 +65,7 @@ describe('aceite de convite', () => {
     servidor.use(semSessao, http.get(`${API}/convites/:token`, () => HttpResponse.json({ codigo: 'convite_invalido' }, { status: 410 })))
     renderizarComProvedores(<PaginaConvite token={'x'.repeat(48)} linkLogin="/painel/login" />, recursos)
 
+    expect(screen.getByRole('main')).toBeInTheDocument()
     expect(await screen.findByText(/Convite inválido ou expirado/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Aceitar convite' })).not.toBeInTheDocument()
   })
