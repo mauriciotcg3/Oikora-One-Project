@@ -50,6 +50,15 @@ final readonly class CaixaDeAvisos
         return DB::table('avisos')->where('conta_id', $contaId)->whereNull('lido_em')->count();
     }
 
+    public function acionaveisNaoLidos(int $contaId): int
+    {
+        return DB::table('avisos')
+            ->where('conta_id', $contaId)
+            ->whereNull('lido_em')
+            ->whereNotNull('destino')
+            ->count();
+    }
+
     /** @return bool false quando o aviso não é desta conta (ou não existe) */
     public function marcarLido(int $contaId, string $uuid): bool
     {

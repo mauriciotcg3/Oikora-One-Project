@@ -35,6 +35,8 @@ export default function GradeDeRegistros<L extends { id: string; falha?: boolean
       ...colunas.map((coluna, posicao): GridColDef<L> => ({
         field: coluna.chave,
         headerName: coluna.rotulo,
+        align: coluna.tipo === 'numero' ? 'right' : coluna.tipo === 'data' ? 'center' : 'left',
+        headerAlign: coluna.tipo === 'numero' ? 'right' : coluna.tipo === 'data' ? 'center' : 'left',
         flex: 1,
         minWidth: 160,
         sortable: false,
@@ -46,7 +48,7 @@ export default function GradeDeRegistros<L extends { id: string; falha?: boolean
                 {textoFalha}
               </Box>
             )}
-            {coluna.valor(row)}
+            <Box component="span" sx={{ minWidth: 0, maxWidth: '100%', overflowWrap: 'anywhere' }}>{coluna.valor(row)}</Box>
           </>
         ),
       })),
@@ -121,7 +123,7 @@ export default function GradeDeRegistros<L extends { id: string; falha?: boolean
         bgcolor: 'background.paper',
         '--DataGrid-containerBackground': 'var(--mui-palette-afundado)',
         '& .MuiDataGrid-columnHeaderTitle': { fontWeight: 600 },
-        '& .MuiDataGrid-cell': { display: 'flex', alignItems: 'center' },
+        '& .MuiDataGrid-cell': { display: 'flex', alignItems: 'center', minWidth: 0, overflow: 'hidden' },
         '& .linha-falha': { bgcolor: 'error.light' },
       }}
     />

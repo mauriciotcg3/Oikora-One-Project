@@ -10,6 +10,7 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { aceitarConvite, type ResultadoAceite } from '../api/conta'
 import { useConvite, useMe } from '../model/useConta'
+import { Cabecalho, PaginaDeIdentidade, Tela } from './partes'
 
 interface Props {
   token: string
@@ -35,14 +36,20 @@ export function PaginaConvite({ token, linkLogin }: Props): ReactNode {
   const [enviando, setEnviando] = useState(false)
 
   if (convite.isPending || me.isPending) {
-    return <Box sx={{ display: 'grid', placeContent: 'center', minHeight: '50dvh' }}><CircularProgress aria-label={t('convite.carregando')} /></Box>
+    return (
+      <PaginaDeIdentidade>
+        <Box sx={{ display: 'grid', placeContent: 'center', minHeight: '50dvh' }}>
+          <CircularProgress aria-label={t('convite.carregando')} />
+        </Box>
+      </PaginaDeIdentidade>
+    )
   }
 
   if (convite.data === null || convite.isError || resultado === 'invalido') {
     return (
-      <Box component="main" sx={{ maxWidth: 480, mx: 'auto', p: 3 }}>
+      <PaginaDeIdentidade>
         <Alert severity="error">{t('convite.invalido')}</Alert>
-      </Box>
+      </PaginaDeIdentidade>
     )
   }
 
@@ -68,43 +75,45 @@ export function PaginaConvite({ token, linkLogin }: Props): ReactNode {
   const dados = convite.data
 
   return (
-    <Box component="main" sx={{ maxWidth: 480, mx: 'auto', p: 3 }}>
-      <Stack spacing={2}>
-        <Typography variant="h1" sx={{ fontSize: '1.75rem' }}>{t('convite.titulo', { organizacao: dados.organizacao.nome })}</Typography>
-        <Typography color="text.secondary">
-          {t('convite.texto', { pessoa: dados.pessoa.nome ?? '', papel: dados.papel.nome ?? '' })}
-        </Typography>
+    <PaginaDeIdentidade>
+      <Tela rotuloId="titulo-convite">
+        <Stack spacing={2}>
+          <Cabecalho id="titulo-convite" titulo={t('convite.titulo', { organizacao: dados.organizacao.nome })} />
+          <Typography color="text.secondary">
+            {t('convite.texto', { pessoa: dados.pessoa.nome ?? '', papel: dados.papel.nome ?? '' })}
+          </Typography>
 
-        {resultado === 'aceito' && (
-          <Alert severity="success">
-            {t('convite.aceito')} <Link href={linkLogin}>{t('convite.entrar')}</Link>
-          </Alert>
-        )}
-        {resultado === 'entre_para_aceitar' && (
-          <Alert severity="info">
-            {t('convite.entreParaAceitar')} <Link href={linkLogin}>{t('convite.entrar')}</Link>
-          </Alert>
-        )}
-        {erro && <Alert severity="error">{erro}</Alert>}
+          {resultado === 'aceito' && (
+            <Alert severity="success">
+              {t('convite.aceito')} <Link href={linkLogin}>{t('convite.entrar')}</Link>
+            </Alert>
+          )}
+          {resultado === 'entre_para_aceitar' && (
+            <Alert severity="info">
+              {t('convite.entreParaAceitar')} <Link href={linkLogin}>{t('convite.entrar')}</Link>
+            </Alert>
+          )}
+          {erro && <Alert severity="error">{erro}</Alert>}
 
-        {resultado === null && (
-          <Stack component="form" spacing={2} onSubmit={(e) => void aceitar(e)} noValidate>
-            {logado ? (
-              <Typography>{t('convite.comSessao')}</Typography>
-            ) : (
-              <>
-                <Typography>{t('convite.definaSenha')}</Typography>
-                <TextField label={t('convite.senha')} type="password" autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} required />
-                <TextField label={t('convite.confirmarSenha')} type="password" autoComplete="new-password" value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} required />
-                <Typography variant="body2">
-                  {t('convite.jaTemConta')} <Link href={linkLogin}>{t('convite.entrar')}</Link>
-                </Typography>
-              </>
-            )}
-            <Button type="submit" variant="contained" disabled={enviando}>{t('convite.aceitar')}</Button>
-          </Stack>
-        )}
-      </Stack>
-    </Box>
+          {resultado === null && (
+            <Stack component="form" spacing={2} onSubmit={(e) => void aceitar(e)} noValidate>
+              {logado ? (
+                <Typography>{t('convite.comSessao')}</Typography>
+              ) : (
+                <>
+                  <Typography>{t('convite.definaSenha')}</Typography>
+                  <TextField label={t('convite.senha')} type="password" autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} required />
+                  <TextField label={t('convite.confirmarSenha')} type="password" autoComplete="new-password" value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} required />
+                  <Typography variant="body2">
+                    {t('convite.jaTemConta')} <Link href={linkLogin}>{t('convite.entrar')}</Link>
+                  </Typography>
+                </>
+              )}
+              <Button type="submit" variant="contained" disabled={enviando}>{t('convite.aceitar')}</Button>
+            </Stack>
+          )}
+        </Stack>
+      </Tela>
+    </PaginaDeIdentidade>
   )
 }

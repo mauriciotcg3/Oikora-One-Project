@@ -5666,6 +5666,368 @@
                 }
             }
         },
+        "/painel/autorizacao/solicitacoes/resumo-operacional": {
+            "get": {
+                "operationId": "modules.autorizacao.presentation.resumoOperacional",
+                "tags": [
+                    "ResumoOperacional"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "gerado_em": {
+                                                    "type": "string"
+                                                },
+                                                "alcance": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "tipo": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "organizacao",
+                                                                "igreja",
+                                                                "igrejas"
+                                                            ]
+                                                        },
+                                                        "id": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "tipo",
+                                                        "id"
+                                                    ]
+                                                },
+                                                "indicadores": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "chave": {
+                                                                "type": "string"
+                                                            },
+                                                            "rotulo": {
+                                                                "type": "string"
+                                                            },
+                                                            "valor": {
+                                                                "type": "integer"
+                                                            },
+                                                            "criterio": {
+                                                                "type": "string"
+                                                            },
+                                                            "referencia_temporal": {
+                                                                "type": "string"
+                                                            },
+                                                            "prioridade": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "informacao",
+                                                                    "acao"
+                                                                ]
+                                                            },
+                                                            "destino": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "chave",
+                                                            "rotulo",
+                                                            "valor",
+                                                            "criterio",
+                                                            "referencia_temporal",
+                                                            "prioridade",
+                                                            "destino"
+                                                        ]
+                                                    }
+                                                },
+                                                "avisos_de_disponibilidade": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "codigo": {
+                                                                "type": "string"
+                                                            },
+                                                            "mensagem": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "codigo",
+                                                            "mensagem"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "gerado_em",
+                                                "alcance",
+                                                "indicadores",
+                                                "avisos_de_disponibilidade"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/avisos/resumo-operacional": {
+            "get": {
+                "operationId": "modules.avisos.presentation.resumoOperacional",
+                "tags": [
+                    "ResumoOperacional"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "gerado_em": {
+                                                    "type": "string"
+                                                },
+                                                "alcance": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "tipo": {
+                                                            "type": "string",
+                                                            "const": "organizacao"
+                                                        },
+                                                        "id": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "tipo",
+                                                        "id"
+                                                    ]
+                                                },
+                                                "indicadores": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "chave": {
+                                                                "type": "string"
+                                                            },
+                                                            "rotulo": {
+                                                                "type": "string"
+                                                            },
+                                                            "valor": {
+                                                                "type": "integer"
+                                                            },
+                                                            "criterio": {
+                                                                "type": "string"
+                                                            },
+                                                            "referencia_temporal": {
+                                                                "type": "string"
+                                                            },
+                                                            "prioridade": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "informacao",
+                                                                    "acao"
+                                                                ]
+                                                            },
+                                                            "destino": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "chave",
+                                                            "rotulo",
+                                                            "valor",
+                                                            "criterio",
+                                                            "referencia_temporal",
+                                                            "prioridade",
+                                                            "destino"
+                                                        ]
+                                                    }
+                                                },
+                                                "avisos_de_disponibilidade": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "codigo": {
+                                                                "type": "string"
+                                                            },
+                                                            "mensagem": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "codigo",
+                                                            "mensagem"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "gerado_em",
+                                                "alcance",
+                                                "indicadores",
+                                                "avisos_de_disponibilidade"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/painel/pessoas/resumo-operacional": {
+            "get": {
+                "operationId": "modules.pessoas.presentation.resumoOperacional",
+                "tags": [
+                    "ResumoOperacional"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "gerado_em": {
+                                                    "type": "string"
+                                                },
+                                                "alcance": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "tipo": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "organizacao",
+                                                                "igreja",
+                                                                "igrejas"
+                                                            ]
+                                                        },
+                                                        "id": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "tipo",
+                                                        "id"
+                                                    ]
+                                                },
+                                                "indicadores": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "chave": {
+                                                                "type": "string"
+                                                            },
+                                                            "rotulo": {
+                                                                "type": "string"
+                                                            },
+                                                            "valor": {
+                                                                "type": "integer"
+                                                            },
+                                                            "criterio": {
+                                                                "type": "string"
+                                                            },
+                                                            "referencia_temporal": {
+                                                                "type": "string"
+                                                            },
+                                                            "prioridade": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "informacao",
+                                                                    "acao"
+                                                                ]
+                                                            },
+                                                            "destino": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "chave",
+                                                            "rotulo",
+                                                            "valor",
+                                                            "criterio",
+                                                            "referencia_temporal",
+                                                            "prioridade",
+                                                            "destino"
+                                                        ]
+                                                    }
+                                                },
+                                                "avisos_de_disponibilidade": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "codigo": {
+                                                                "type": "string"
+                                                            },
+                                                            "mensagem": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "codigo",
+                                                            "mensagem"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "gerado_em",
+                                                "alcance",
+                                                "indicadores",
+                                                "avisos_de_disponibilidade"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/saude": {
             "get": {
                 "operationId": "observabilidade.saude",

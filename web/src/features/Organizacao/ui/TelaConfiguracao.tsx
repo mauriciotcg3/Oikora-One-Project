@@ -114,7 +114,7 @@ export function TelaConfiguracao(): ReactNode {
   const organizacao = useQuery({ queryKey: ['organizacao-config'], queryFn: obterOrganizacao })
 
   return (
-    <PaginaDoPainel titulo={t('titulo')} descricao={t('descricao')} largura="media">
+    <PaginaDoPainel titulo={t('titulo')} descricao={t('descricao')}>
       <Tabs
         value={aba}
         onChange={(_, nova: Aba) => void navegar({ to: '.', search: ((anterior: Record<string, unknown>) => ({ ...anterior, aba: nova === 'organizacao' ? undefined : nova })) as never, replace: true })}

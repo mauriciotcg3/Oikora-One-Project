@@ -1,11 +1,13 @@
 <?php
 
 use App\Modules\Autorizacao\Presentation\PapeisController;
+use App\Modules\Autorizacao\Presentation\ResumoOperacionalController;
 use App\Modules\Autorizacao\Presentation\SolicitacoesController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('permissoes', [PapeisController::class, 'permissoes']);
 Route::get('papeis', [PapeisController::class, 'listar']);
+Route::get('autorizacao/solicitacoes/resumo-operacional', ResumoOperacionalController::class);
 Route::post('papeis', [PapeisController::class, 'criar']);
 Route::put('papeis/{papel}', [PapeisController::class, 'editar'])->whereUuid('papel');
 Route::post('acessos/{acesso}/atribuicoes', [PapeisController::class, 'atribuir'])->whereUuid('acesso');

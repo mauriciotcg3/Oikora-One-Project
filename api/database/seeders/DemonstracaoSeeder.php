@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Modules\Autorizacao\Domain\Permissao;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -104,7 +105,7 @@ class DemonstracaoSeeder extends Seeder
     }
 
     /** @return array<string, array<string, int>> lista → nome → id */
-    private function listas(\Illuminate\Database\Connection $db, int $organizacaoId): array
+    private function listas(Connection $db, int $organizacaoId): array
     {
         $catalogo = [
             'tipo_membro' => ['Membro pleno', 'Cooperador', 'Cooperadora'],
@@ -128,7 +129,7 @@ class DemonstracaoSeeder extends Seeder
     }
 
     /** @param  array<string, int>  $ids */
-    private function contatos(\Illuminate\Database\Connection $db, int $organizacaoId, array $ids): void
+    private function contatos(Connection $db, int $organizacaoId, array $ids): void
     {
         $celular = 11990000100;
         foreach ($ids as $nome => $pessoaId) {
@@ -148,7 +149,7 @@ class DemonstracaoSeeder extends Seeder
     }
 
     /** @param  array<string, int>  $ids */
-    private function relacionamentos(\Illuminate\Database\Connection $db, int $organizacaoId, array $ids): void
+    private function relacionamentos(Connection $db, int $organizacaoId, array $ids): void
     {
         // Cada vínculo é gravado nos dois sentidos, com o mesmo par_uuid.
         $pares = [
@@ -168,7 +169,7 @@ class DemonstracaoSeeder extends Seeder
      * @param  array<string, int>  $ids
      * @param  array<string, array<string, int>>  $listas
      */
-    private function funcoes(\Illuminate\Database\Connection $db, int $organizacaoId, array $ids, array $listas, Carbon $hoje): void
+    private function funcoes(Connection $db, int $organizacaoId, array $ids, array $listas, Carbon $hoje): void
     {
         $atribuicoes = [
             ['Carlos Eduardo Souza', 'Diácono'], ['Mariana Costa', 'Líder de louvor'],
@@ -188,7 +189,7 @@ class DemonstracaoSeeder extends Seeder
      *
      * @param  array<string, int>  $ids
      */
-    private function secretaria(\Illuminate\Database\Connection $db, int $organizacaoId, int $norte, array $ids): void
+    private function secretaria(Connection $db, int $organizacaoId, int $norte, array $ids): void
     {
         $contaId = $this->inserir($db, 'contas', [
             'email' => 'secretaria@oikora.test',
@@ -219,7 +220,7 @@ class DemonstracaoSeeder extends Seeder
     }
 
     /** @param  array<string, mixed>  $dados */
-    private function inserir(\Illuminate\Database\Connection $db, string $tabela, array $dados): int
+    private function inserir(Connection $db, string $tabela, array $dados): int
     {
         return (int) $db->table($tabela)->insertGetId([
             'uuid' => (string) Str::uuid(),

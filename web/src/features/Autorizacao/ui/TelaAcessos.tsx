@@ -21,6 +21,7 @@ import Typography from '@mui/material/Typography'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { PaginaDoPainel } from '../../../shared/ui'
 import {
   buscarPessoas,
   convidar,
@@ -148,9 +149,8 @@ export function TelaAcessos(): ReactNode {
   })
 
   return (
-    <Box component="main" sx={{ p: 3, maxWidth: 960, mx: 'auto' }}>
+    <PaginaDoPainel titulo={t('acessos.titulo')} largura="media">
       <Stack spacing={3}>
-        <Typography variant="h1" sx={{ fontSize: '1.75rem' }}>{t('acessos.titulo')}</Typography>
         {recusa && <Alert severity="error">{mensagem(recusa)}</Alert>}
         {lista.isError && <Alert severity="error">{t('recusas.falha')}</Alert>}
 
@@ -203,6 +203,6 @@ export function TelaAcessos(): ReactNode {
           </Button>
         </DialogActions>
       </Dialog>
-    </Box>
+    </PaginaDoPainel>
   )
 }

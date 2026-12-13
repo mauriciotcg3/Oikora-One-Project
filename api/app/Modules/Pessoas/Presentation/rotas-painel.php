@@ -12,11 +12,13 @@ use App\Modules\Pessoas\Presentation\ListaPessoasController;
 use App\Modules\Pessoas\Presentation\LixeiraController;
 use App\Modules\Pessoas\Presentation\PessoasController;
 use App\Modules\Pessoas\Presentation\RegistrosController;
+use App\Modules\Pessoas\Presentation\ResumoOperacionalController;
 use App\Modules\Pessoas\Presentation\TransferenciasController;
 use App\Modules\Pessoas\Presentation\VinculoController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('pessoas', ListaPessoasController::class);
+Route::get('pessoas/resumo-operacional', ResumoOperacionalController::class);
 Route::get('novos-convertidos', [DatasDaFeController::class, 'novosConvertidos']);
 Route::get('aniversarios', [DatasDaFeController::class, 'aniversarios']);
 Route::post('pessoas/{pessoa}/conversao', [DatasDaFeController::class, 'registrarConversao'])->whereUuid('pessoa');

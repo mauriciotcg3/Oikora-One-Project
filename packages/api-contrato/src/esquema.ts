@@ -984,6 +984,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/painel/autorizacao/solicitacoes/resumo-operacional": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["modules.autorizacao.presentation.resumoOperacional"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/avisos/resumo-operacional": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["modules.avisos.presentation.resumoOperacional"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/pessoas/resumo-operacional": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["modules.pessoas.presentation.resumoOperacional"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/saude": {
         parameters: {
             query?: never;
@@ -4235,6 +4283,133 @@ export interface operations {
                 content?: never;
             };
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "modules.autorizacao.presentation.resumoOperacional": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            gerado_em: string;
+                            alcance: {
+                                /** @enum {string} */
+                                tipo: "organizacao" | "igreja" | "igrejas";
+                                id: number | null;
+                            };
+                            indicadores: {
+                                chave: string;
+                                rotulo: string;
+                                valor: number;
+                                criterio: string;
+                                referencia_temporal: string;
+                                /** @enum {string} */
+                                prioridade: "informacao" | "acao";
+                                destino: string;
+                            }[];
+                            avisos_de_disponibilidade: {
+                                codigo: string;
+                                mensagem: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "modules.avisos.presentation.resumoOperacional": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            gerado_em: string;
+                            alcance: {
+                                /** @constant */
+                                tipo: "organizacao";
+                                id: number;
+                            };
+                            indicadores: {
+                                chave: string;
+                                rotulo: string;
+                                valor: number;
+                                criterio: string;
+                                referencia_temporal: string;
+                                /** @enum {string} */
+                                prioridade: "informacao" | "acao";
+                                destino: string;
+                            }[];
+                            avisos_de_disponibilidade: {
+                                codigo: string;
+                                mensagem: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "modules.pessoas.presentation.resumoOperacional": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            gerado_em: string;
+                            alcance: {
+                                /** @enum {string} */
+                                tipo: "organizacao" | "igreja" | "igrejas";
+                                id: number | null;
+                            };
+                            indicadores: {
+                                chave: string;
+                                rotulo: string;
+                                valor: number;
+                                criterio: string;
+                                referencia_temporal: string;
+                                /** @enum {string} */
+                                prioridade: "informacao" | "acao";
+                                destino: string;
+                            }[];
+                            avisos_de_disponibilidade: {
+                                codigo: string;
+                                mensagem: string;
+                            }[];
+                        };
+                    };
+                };
+            };
         };
     };
     "observabilidade.saude": {
