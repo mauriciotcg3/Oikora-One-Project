@@ -161,9 +161,9 @@ describe('Shell do painel', () => {
     try {
       const usuario = userEvent.setup()
       abrir('/painel/')
-      await screen.findByRole('heading', { name: 'Painel da igreja' }, { timeout: 5000 })
+      const botaoSair = await screen.findByRole('button', { name: 'Sair do painel' })
 
-      await usuario.click(screen.getByRole('button', { name: 'Sair do painel' }))
+      await usuario.click(botaoSair)
 
       await waitFor(() => expect(ir).toHaveBeenCalledWith('/painel/login'))
       expect(saiu).toBe(1)
