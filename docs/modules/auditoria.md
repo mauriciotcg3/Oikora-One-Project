@@ -1,6 +1,6 @@
 # Módulo: Auditoria
 
-**Última atualização:** 2026-11-23
+**Última atualização:** 2026-12-10
 **Arquivos principais:** `api/app/Modules/Auditoria/**`
 
 ## Visão geral
@@ -26,6 +26,7 @@ Registra fatos relevantes da aplicação na mesma transação da alteração de 
 - `#[AuditaCom(EventoAuditoria::...)]` declara o evento esperado em Actions de escrita.
 - `GET /api/v1/painel/auditoria?de=&ate=&evento=&ator=&alvo_tipo=&alvo=&igreja=&busca=&resultado=&pagina=&por_pagina=`: `data[]` com `ocorrido_em`, `evento`, ator (`acesso` e `nome` quando visível), `alvo`, `igreja`, `campos`, `metadados`, `canal`, `resultado`, `codigo_falha`, `request_id` e `trace_id`; `meta` com `pagina`, `por_pagina` e `total`. Sem `auditoria.ver`, 403 `authz.denied`.
 - Eventos novos: `organizacao.configurada` (com modo de matrícula antes e depois), `organizacao.igreja_criada` e `organizacao.igreja_atualizada`.
+- Eventos das escalas (catalogados; gravados pelas próximas ondas da OIK-SPEC-0006): `ministerio.*` (8), `escala.publicada|alterada|cancelada|voltou_rascunho`, `culto.cancelado`, `programacao.dia_bloqueado|dia_desbloqueado` e `membro.vinculo_aprovado|vinculo_recusado`. Metadados só com ids, datas e contagens.
 - Comandos operacionais: `auditoria:criar-particoes --meses=2` e `auditoria:aplicar-retencao --anos=5`.
 
 ## Dependências
@@ -55,6 +56,7 @@ Registra fatos relevantes da aplicação na mesma transação da alteração de 
 
 | Data | Mudança | Origem (task/spec/adr) |
 |---|---|---|
+| 2026-12-10 | Catálogo de eventos das escalas. | OIK-SPEC-0006 T-02; OIK-ADR-0017 §6 |
 | 2026-11-23 | `operacoes_desfaziveis` (snapshot cifrado com a chave de campos, 90 dias, `afetados` só com ids) e Contract `OperacoesDesfaziveis` (`registrar`, `porUuid`, `encerrar`, `protegidos`, `expirarDaPessoa`); metadados `operacao_id` e `acesso_movido` em `pessoa.mesclada`. | OIK-SPEC-0001 T-32, T-35 |
 | 2026-11-23 | Consulta por igreja, busca segura e resultado; ator legível e `trace_id`; registro resiliente de falhas após rollback conforme ADR-0015. | OIK-SPEC-0001 T-54; OIK-ADR-0015 |
 | 2026-11-08 | Criação do registro transacional, catálogo, partições, retenção e guard arquitetural. | OIK-SPEC-0001 T-07 |

@@ -4,6 +4,7 @@ import {
   entrar,
   enviarCodigo,
   pedirRecuperacaoSenha,
+  sair,
   type CanalDoisFatores,
   type ConfirmacaoDoisFatores,
   type Credenciais,
@@ -28,4 +29,8 @@ export function useEnviarCodigo(): UseMutationResult<DesafioDoisFatores, FalhaAu
 
 export function usePedirRecuperacaoSenha(): UseMutationResult<void, FalhaAutenticacao, string> {
   return useMutation({ mutationFn: pedirRecuperacaoSenha })
+}
+
+export function useSair(): UseMutationResult<void, Error, void> {
+  return useMutation({ mutationFn: sair })
 }

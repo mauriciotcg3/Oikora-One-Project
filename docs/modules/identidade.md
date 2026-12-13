@@ -1,6 +1,6 @@
 # Módulo: Identidade
 
-**Última atualização:** 2026-11-20
+**Última atualização:** 2026-12-10
 **Arquivos principais:** `api/app/Modules/Identidade/**`, `api/config/oikora.php`, `api/config/fortify.php`, `api/database/migrations/2026_11_07_000003_create_identidade_tables.php`, `api/database/migrations/2026_11_07_000004_add_codigo_cifrado_to_codigos_verificacao.php`, `api/database/migrations/2026_11_20_000003_create_convites_table.php`
 
 ## Visão geral
@@ -37,6 +37,7 @@ Cuida da conta global da pessoa e da entrada no sistema. Hoje faz o login por e-
 | RN-16 | 2FA obrigatório para quem tem o papel de sistema Administrador em alguma organização (acesso ativo); opcional para os demais. Administrador sem 2FA cadastrado não eleva (`dois_fatores_cadastro_necessario`); quem tem 2FA, obrigatório ou não, precisa do código para elevar. | `Infrastructure/DoisFatoresPeloPapel.php`, `Application/ElevarPainel.php` | OIK-ADR-0003 §7; CA-10 |
 | — | A organização ativa fica na sessão e é revalidada a cada requisição contra os acessos ativos. Com um único acesso, é escolhida sozinha; com mais de um, a pessoa escolhe por `PUT /me/organizacao-ativa`. Acesso revogado depois do login: a próxima requisição responde 403 `acesso_revogado`, sem gravar contexto. | `Infrastructure/ResolvedorOrganizacaoSessao.php`, `Application/MinhaConta.php` | OIK-ADR-0003 §12; CA-09 |
 | — | Rotas `/api/v1/painel/*` exigem elevação viva: expira com 2h sem uso ou 12h no total (`elevacao_necessaria`). O login com `entrada: painel` já abre a elevação (senha + 2FA quando a conta o tem). A elevação regenera o id da sessão. | `Presentation/ElevacaoPainel.php`, `Presentation/ElevacaoNoLogin.php`, `Application/SessaoDoPainel.php` | OIK-ADR-0003 §9; U-32 |
+| RN-07 (OIK-SPEC-0006) | Rotas `/api/v1/membro/*` (grupo `membro`) exigem sessão e acesso ativo na organização ativa, conferido a cada pedido, sem papel nem elevação. Sem acesso: 403 `sem_acesso_membro`. Acesso revogado na organização ativa nega o pedido, mesmo que a conta tenha acesso em outra; o seguinte escolhe de novo. | `Presentation/AtorMembro.php`; `IdentidadeServiceProvider.php` | OIK-SPEC-0006 T-01; OIK-ADR-0019 §2 |
 
 ## Interfaces / contratos expostos
 | Rota | Respostas |
@@ -62,9 +63,12 @@ Cuida da conta global da pessoa e da entrada no sistema. Hoje faz o login por e-
 | `DELETE /api/v1/painel/acessos/{id}` | 204 revogado; 403; 404 `acesso_inexistente`; 422 `acesso_revogado` ou `ultimo_administrador` |
 | `GET /api/v1/convites/{token}` | 200 com `organizacao.nome`, `pessoa.nome`, `papel.nome` e `expira_em`; 404 `convite_invalido` |
 | `POST /api/v1/convites/{token}/aceitar` (sem sessão: `senha` e `senha_confirmation`) | 201 com `acesso`, `conta_nova` e `organizacao`; 409 `entre_para_aceitar`, `conta_ja_tem_acesso` ou `pessoa_ja_tem_acesso`; 422 `convite_invalido` ou senha inválida; 429 |
+| `GET /api/v1/membro/sessao` | 200 com `pessoa.id` e `organizacao.id` (ids públicos); 401; 403 `sem_acesso_membro` ou `organizacao_nao_escolhida`; 409 `organizacao_trocada` |
 | Rotas `/api/v1/painel/*` | 403 `elevacao_necessaria`, `organizacao_nao_escolhida`, `acesso_revogado`, `acesso_inexistente` ou `sem_atribuicao`; 409 `organizacao_trocada` quando `X-Organizacao-Esperada` diverge |
 
 Funções do banco para uso antes do contexto: `identidade_localizar_conta(texto)`, `identidade_identificador_em_uso(texto)`, `identidade_acessos_ativos_da_conta(conta)` (organizações com acesso ativo), `identidade_organizacao_do_convite(hash)` e `identidade_criar_conta(email, celular, hash da senha)` (só o aceite usa). Autorização publica `autorizacao_conta_tem_papel_sistema(conta, sistema)` para a RN-16.
+
+Contract publicado para a área do membro e Escalas: `Contracts/AcessoDeMembro`, com `daSessao()` (`MembroDaSessao`: organização, conta, acesso e Pessoa; null nega) e `pessoaTemAcessoAtivo(pessoaId)`, sempre sob a RLS da organização em contexto.
 
 Contract publicado para Avisos: `Contracts/CodigosDeIdentidade` (`emitir`, `paraEnvio`, `registrarEnvio`). `Contracts/AcessosDaOrganizacao` ganhou `pessoas(ids)` (Pessoa de cada acesso, para o autor na linha do tempo) e `contasAtivas(ids)` (conta de cada acesso ativo, para avisos de serviço).
 
@@ -82,6 +86,7 @@ Contract publicado para Avisos: `Contracts/CodigosDeIdentidade` (`emitir`, `para
 ## Observabilidade — o que o suporte deve saber
 - **Eventos logados** em `eventos_autenticacao`, com identificador e IP em HMAC: `auth.login.sucesso`, `auth.login.falha`, `auth.login.limite`, `auth.login.conta_bloqueada`, `auth.login.dois_fatores_pendente`, `auth.2fa.sucesso`, `auth.2fa.falha`, `auth.2fa.limite`, `auth.senha.recuperacao_pedida`, `auth.senha.recuperacao_limite`, `auth.senha.redefinida`, `auth.senha.trocada`, `auth.2fa.ativado`, `auth.2fa.desativado`, `auth.contato.verificado`, `auth.login.canal_indisponivel`, `auth.elevacao`, `auth.elevacao.falha`, `auth.elevacao.sem_dois_fatores`. O canal de `auth.2fa.sucesso` pode ser `recuperacao`.
 - **Auditoria:** `auth.elevacao` também vai para a auditoria da organização ativa, com `via` (`login` ou `dialogo`) e `segundo_fator`. No login de quem tem mais de uma organização, a elevação fica só em `eventos_autenticacao`, porque ainda não há organização escolhida.
+- **Área do membro:** `membro.requisicao` (rota e status) e `membro.acesso_negado` (motivo), com `cliente` (`membro@<build>`, do `X-Cliente`) e sem dado pessoal.
 - **Métricas expostas:** nenhuma ainda (T-06).
 - **Erros comuns:** todo erro traz `request_id` no corpo e `X-Request-Id` no cabeçalho, que aparece também no evento. 419 é token CSRF ausente ou vencido.
 
@@ -104,6 +109,7 @@ Contract publicado para Avisos: `Contracts/CodigosDeIdentidade` (`emitir`, `para
 ## Changelog
 | Data | Mudança | Origem (task/spec/adr) |
 |---|---|---|
+| 2026-12-10 | Base da área do membro: grupo `membro`, `AtorMembro`, `GET /membro/sessao` e Contract `AcessoDeMembro`. | OIK-SPEC-0006 T-01 |
 | 2026-11-23 | `GET /painel/acessos` (acessos, papéis e convites válidos, com `acessos.gerir` na organização); Contract `ConviteDoProvisionamento` (convite sem emissor); `AcessosDaOrganizacao::ativoDaPessoa|religarPessoa|revogarDaPessoa|pessoaTeveAcesso`. Telas de cadastro do 2FA, aceite de convite e seletor de organização. | OIK-SPEC-0001 T-23, T-32, T-35, T-38, T-40 |
 | 2026-11-20 | Convite ao painel (emitir, ler, aceitar com ou sem conta, revogar, expirar) e revogação de acesso com a trava do último Administrador. | OIK-SPEC-0001 T-22 |
 | 2026-11-17 | Organização ativa na sessão, `/me`, troca de organização, elevação do painel (2h/12h, entrada `painel`) e RN-16 pelo papel Administrador. | OIK-SPEC-0001 T-16 |
