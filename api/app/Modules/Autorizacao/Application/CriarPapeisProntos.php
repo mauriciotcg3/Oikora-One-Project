@@ -26,7 +26,8 @@ final readonly class CriarPapeisProntos implements PapeisProntos
 
     /**
      * Toda a operação de Pessoas, sem `pessoas.configurar`, e as sensíveis documentos, contatos e fé.
-     * Saúde fica de fora até o administrador marcar (OIK-ADR-0004 §3).
+     * Saúde fica de fora até o administrador marcar (OIK-ADR-0004 §3). Nas escalas, tudo menos bloquear
+     * datas em todas as igrejas (OIK-ADR-0017 §4; produto 0002 §13).
      *
      * @return list<Permissao>
      */
@@ -38,7 +39,8 @@ final readonly class CriarPapeisProntos implements PapeisProntos
                 return false;
             }
 
-            return str_starts_with($valor, 'pessoas.');
+            return str_starts_with($valor, 'pessoas.')
+                || ($permissao->grupo() === 'Escalas' && $permissao !== Permissao::ProgramacaoBloqueiosTodas);
         }));
     }
 

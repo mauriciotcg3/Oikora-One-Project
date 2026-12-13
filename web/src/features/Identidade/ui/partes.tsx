@@ -13,6 +13,15 @@ const subir = keyframes`
   to { opacity: 1; transform: none; }
 `
 
+/** Moldura única para jornadas de identidade que não usam o shell do painel. */
+export function PaginaDeIdentidade({ children }: { children: ReactNode }): ReactNode {
+  return (
+    <Box component="main" sx={{ width: '100%', maxWidth: 480, mx: 'auto', px: { xs: 2, sm: 3 }, py: { xs: 3, sm: 5 }, minWidth: 0 }}>
+      {children}
+    </Box>
+  )
+}
+
 interface PropsTela {
   rotuloId: string
   children: ReactNode

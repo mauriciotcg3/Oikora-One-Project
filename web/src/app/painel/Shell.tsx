@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next'
 import { AjudaContextual, EstadoCarregando, EstadoErro } from '../../shared/ui'
 import { useCapacidades } from './capacidades'
 import { IconeMenu } from './icones'
+import { BotaoSair } from './BotaoSair'
 import { Navegacao } from './Navegacao'
 import { SeletorTema } from './SeletorTema'
 import { useTemaDaOrganizacao } from './temaDaOrganizacao'
@@ -113,6 +114,9 @@ export function Shell(): ReactNode {
           </Box>
           <Box sx={{ '& .rotulo-tema': { display: { xs: 'none', sm: 'inline' } } }}>
             <SeletorTema />
+          </Box>
+          <Box sx={{ '& .rotulo-sair': { display: { xs: 'none', sm: 'inline' } } }}>
+            <BotaoSair />
           </Box>
         </Toolbar>
       </AppBar>

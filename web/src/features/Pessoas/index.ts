@@ -1,5 +1,7 @@
 // Public API da feature Pessoas (FE-MOD-003): telas roteadas pelo painel e os textos do namespace `pessoas`.
 export { pessoasPtBR } from './i18n/pt-BR'
+export { useResumoOperacionalPessoas } from './resumo'
+export type { ResumoOperacionalPessoas } from './resumo'
 export { TelaBuscaPessoas } from './ui/TelaBuscaPessoas'
 export { TelaCadastroPessoa } from './ui/TelaCadastroPessoa'
 export { TelaDatasPessoas } from './ui/TelaDatasPessoas'

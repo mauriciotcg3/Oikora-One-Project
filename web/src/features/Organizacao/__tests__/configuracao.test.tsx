@@ -24,6 +24,7 @@ describe('configuração da organização', () => {
     const usuario = userEvent.setup()
     const { roteador } = renderizarNaRota(<TelaConfiguracao />, TEXTOS, '/configuracao')
 
+    expect(await screen.findByRole('region', { name: 'Configuração' })).toHaveStyle({ maxWidth: '1360px' })
     await usuario.click(await screen.findByRole('tab', { name: 'Igrejas' }))
     await waitFor(() => expect(roteador.state.location.search).toEqual({ aba: 'igrejas' }))
     expect(await screen.findByDisplayValue('Igreja Central')).toBeInTheDocument()
