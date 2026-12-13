@@ -14,7 +14,7 @@ export function useConvite(token: string): UseQueryResult<DadosConvite | null> {
   return useQuery({ queryKey: ['identidade', 'convite', token], queryFn: () => lerConvite(token), staleTime: Infinity })
 }
 
-export function useEscolherOrganizacao(): UseMutationResult<void, Error, string> {
+export function useEscolherOrganizacao(aoConcluir?: () => void): UseMutationResult<void, Error, string> {
   const cliente = useQueryClient()
   return useMutation({
     mutationFn: escolherOrganizacao,
@@ -24,6 +24,7 @@ export function useEscolherOrganizacao(): UseMutationResult<void, Error, string>
     // cabeçalho e o servidor usa a organização acabada de escolher.
     onSuccess: async () => {
       await cliente.resetQueries()
+      aoConcluir?.()
     },
   })
 }

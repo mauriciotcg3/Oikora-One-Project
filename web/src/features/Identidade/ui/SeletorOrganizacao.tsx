@@ -13,7 +13,11 @@ import { useEscolherOrganizacao, useMe } from '../model/useConta'
 export function SeletorOrganizacao(): ReactNode {
   const { t } = useTranslation('identidade')
   const me = useMe()
-  const escolher = useEscolherOrganizacao()
+  const escolher = useEscolherOrganizacao(() => {
+    requestAnimationFrame(() => {
+      document.getElementById('seletor-organizacao-campo')?.focus()
+    })
+  })
 
   const organizacoes = me.data?.organizacoes ?? []
   if (organizacoes.length < 2) return null
@@ -22,6 +26,7 @@ export function SeletorOrganizacao(): ReactNode {
     <FormControl size="small" sx={{ minWidth: 220 }}>
       <InputLabel id="seletor-organizacao">{t('organizacao.rotulo')}</InputLabel>
       <Select
+        id="seletor-organizacao-campo"
         labelId="seletor-organizacao"
         label={t('organizacao.rotulo')}
         value={me.data?.organizacao_ativa?.id ?? ''}
