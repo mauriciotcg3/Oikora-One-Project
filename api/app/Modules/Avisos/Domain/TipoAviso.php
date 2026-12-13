@@ -16,6 +16,36 @@ enum TipoAviso: string
     // Limite mensal de WhatsApp (OIK-ADR-0008 §16): 80% e 100%, para quem configura a organização.
     case LimiteWhatsappAlerta = 'servico.limite_whatsapp_alerta';
     case LimiteWhatsappAtingido = 'servico.limite_whatsapp_atingido';
+    // Escalas e área do membro (OIK-ADR-0019 §4; OIK-SPEC-0006 T-03).
+    case VinculoDecidido = 'servico.vinculo_decidido';
+    case EscalaPublicada = 'servico.escala_publicada';
+    case EscalaLembrete = 'servico.escala_lembrete';
+    case EscalaCobranca = 'servico.escala_cobranca';
+    case EscalaRecusaLider = 'servico.escala_recusa_lider';
+    case EscalaSemRespostaLider = 'servico.escala_sem_resposta_lider';
+    case EscalaCancelada = 'servico.escala_cancelada';
+    case VagaAberta = 'servico.vaga_aberta';
+    case PesquisaDisponibilidade = 'servico.pesquisa_disponibilidade';
+    case TrocaProposta = 'servico.troca_proposta';
+    case TrocaAceita = 'servico.troca_aceita';
+    case TrocaExpirada = 'servico.troca_expirada';
+    case TrocaAprovacao = 'servico.troca_aprovacao';
+    case CargoAtribuido = 'servico.cargo_atribuido';
+    case CargoRetirado = 'servico.cargo_retirado';
+    case DelegacaoConcedida = 'servico.delegacao_concedida';
+    case DelegacaoRetirada = 'servico.delegacao_retirada';
+    case PedidoServir = 'servico.pedido_servir';
+    case PedidoServirDecidido = 'servico.pedido_servir_decidido';
+    case AvisoMinisterio = 'servico.aviso_ministerio';
+    case Agradecimento = 'servico.agradecimento';
+    case AniversarioEquipe = 'servico.aniversario_equipe';
+    case Parabens = 'servico.parabens';
+    case Piloto = 'servico.piloto';
+    case ResumoSemanal = 'servico.resumo_semanal';
+    case RelatorioMensal = 'servico.relatorio_mensal';
+    case ClimaAberta = 'servico.clima_aberta';
+    case ClimaLembrete = 'servico.clima_lembrete';
+    case PessoaSaiuEscala = 'servico.pessoa_saiu_escala';
 
     public function categoria(): string
     {
@@ -78,6 +108,23 @@ enum TipoAviso: string
     public function esperaJanelaDiurna(): bool
     {
         return $this->categoria() === 'servico';
+    }
+
+    /**
+     * Para onde o aviso leva quando quem avisa não diz um destino mais específico. Os das escalas abrem
+     * sempre a área do membro, que exige entrar: nunca há link público (OIK-ADR-0019 §5).
+     */
+    public function destinoPadrao(): ?string
+    {
+        return match ($this) {
+            self::ConvitePainel, self::TransferenciaSolicitada, self::TransferenciaDecidida, self::ExportacaoPronta,
+            self::LimiteWhatsappAlerta, self::LimiteWhatsappAtingido => null,
+            self::EscalaPublicada, self::EscalaLembrete, self::EscalaCobranca, self::EscalaCancelada, self::VagaAberta,
+            self::PesquisaDisponibilidade, self::TrocaProposta, self::TrocaAceita, self::TrocaExpirada => '/membro/escalas',
+            self::EscalaRecusaLider, self::EscalaSemRespostaLider, self::TrocaAprovacao, self::PedidoServir, self::Piloto,
+            self::CargoAtribuido, self::DelegacaoConcedida, self::ResumoSemanal, self::PessoaSaiuEscala => '/membro/lideranca',
+            default => '/membro',
+        };
     }
 
     /** @return list<string> */
