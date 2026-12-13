@@ -8,7 +8,7 @@ import { useEscolherOrganizacao, useMe } from '../model/useConta'
 
 /**
  * Seletor da organização ativa (OIK-ADR-0002 §8; T-16): aparece só para quem tem acesso a mais de uma.
- * Trocar invalida o cache do painel inteiro: nada da organização anterior continua na tela.
+ * Trocar descarta o cache do painel inteiro: nada da organização anterior continua na tela.
  */
 export function SeletorOrganizacao(): ReactNode {
   const { t } = useTranslation('identidade')

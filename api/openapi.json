@@ -6077,6 +6077,82 @@
                 }
             }
         },
+        "/membro/sessao": {
+            "get": {
+                "operationId": "presentation.sessaoMembro",
+                "summary": "Pessoa e organiza\u00e7\u00e3o de quem est\u00e1 na \u00e1rea do membro. S\u00f3 ids p\u00fablicos",
+                "tags": [
+                    "SessaoMembro"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "pessoa": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id"
+                                                    ]
+                                                },
+                                                "organizacao": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "pessoa",
+                                                "organizacao"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "codigo": {
+                                            "type": "string",
+                                            "const": "sem_acesso_membro"
+                                        }
+                                    },
+                                    "required": [
+                                        "codigo"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/painel/solicitacoes-permissao": {
             "get": {
                 "operationId": "solicitacoes.listar",
@@ -7664,7 +7740,24 @@
                     "authz.permission_grant_expired",
                     "organizacao.configurada",
                     "organizacao.igreja_criada",
-                    "organizacao.igreja_atualizada"
+                    "organizacao.igreja_atualizada",
+                    "ministerio.criado",
+                    "ministerio.alterado",
+                    "ministerio.desativado",
+                    "ministerio.excluido",
+                    "ministerio.cargo_ocupado",
+                    "ministerio.cargo_desocupado",
+                    "ministerio.delegacao_concedida",
+                    "ministerio.delegacao_retirada",
+                    "escala.publicada",
+                    "escala.alterada",
+                    "escala.cancelada",
+                    "escala.voltou_rascunho",
+                    "culto.cancelado",
+                    "programacao.dia_bloqueado",
+                    "programacao.dia_desbloqueado",
+                    "membro.vinculo_aprovado",
+                    "membro.vinculo_recusado"
                 ],
                 "title": "EventoAuditoria"
             },
@@ -7721,7 +7814,15 @@
                     "pessoas.sensiveis.contatos.ver",
                     "pessoas.sensiveis.contatos.editar",
                     "pessoas.sensiveis.fe.ver",
-                    "pessoas.sensiveis.fe.editar"
+                    "pessoas.sensiveis.fe.editar",
+                    "vinculos.decidir",
+                    "ministerios.gerir",
+                    "ministerios.membros.gerir",
+                    "programacao.gerir",
+                    "programacao.bloqueios.todas",
+                    "escalas.gerir",
+                    "escalas.relatorios.ver",
+                    "escalas.clima.ver"
                 ],
                 "title": "Permissao"
             },
@@ -7743,7 +7844,36 @@
                     "servico.transferencia_decidida",
                     "servico.exportacao_pronta",
                     "servico.limite_whatsapp_alerta",
-                    "servico.limite_whatsapp_atingido"
+                    "servico.limite_whatsapp_atingido",
+                    "servico.vinculo_decidido",
+                    "servico.escala_publicada",
+                    "servico.escala_lembrete",
+                    "servico.escala_cobranca",
+                    "servico.escala_recusa_lider",
+                    "servico.escala_sem_resposta_lider",
+                    "servico.escala_cancelada",
+                    "servico.vaga_aberta",
+                    "servico.pesquisa_disponibilidade",
+                    "servico.troca_proposta",
+                    "servico.troca_aceita",
+                    "servico.troca_expirada",
+                    "servico.troca_aprovacao",
+                    "servico.cargo_atribuido",
+                    "servico.cargo_retirado",
+                    "servico.delegacao_concedida",
+                    "servico.delegacao_retirada",
+                    "servico.pedido_servir",
+                    "servico.pedido_servir_decidido",
+                    "servico.aviso_ministerio",
+                    "servico.agradecimento",
+                    "servico.aniversario_equipe",
+                    "servico.parabens",
+                    "servico.piloto",
+                    "servico.resumo_semanal",
+                    "servico.relatorio_mensal",
+                    "servico.clima_aberta",
+                    "servico.clima_lembrete",
+                    "servico.pessoa_saiu_escala"
                 ],
                 "title": "TipoAviso"
             },

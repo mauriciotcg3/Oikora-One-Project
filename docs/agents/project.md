@@ -39,6 +39,7 @@ Teste focado: `<governança>/scripts/run-quiet.sh pnpm --filter web exec vitest 
 Suíte do módulo: `<governança>/scripts/run-quiet.sh pnpm test:web` (~50 s)
 Pre-Review Gate do front: `<governança>/scripts/run-quiet.sh pnpm gate` (~1,5 min; inclui `size-limit`, painel ≤ 350 KB gzip).
 Subir tudo (Docker): `./dev up -d --build --wait` (~5 min na primeira compilação do MinIO; ~1 min com cache).
+No Windows (Git Bash): `export COMPOSE_PATH_SEPARATOR=:` antes do `./dev`; e `infra/minio/docker-entrypoint.sh` precisa estar em LF (com CRLF, o MinIO sai com código 255).
 Estado dos serviços: `./dev ps --all` (esperado em dev, via `./dev`: nove serviços — sem `worker-pesadas`, cuja fila `pesadas` o `worker-geral` assume; `api-preparar` encerrado com código 0). Produção/CI (só `versoes.env`, `compose.yaml` puro): dez serviços, com `worker-codigos`, `worker-geral` e `worker-pesadas` separados (U-30).
 Smoke da API: `curl -fsS http://localhost:8080/api/v1/saude` (<1 s). Smoke do MinIO: `curl -fsS http://localhost:9000/minio/health/live` (<1 s).
 Pre-Review Gate da API (Postgres no ar): `./dev exec -T -e COMPOSER_PROCESS_TIMEOUT=0 api composer gate` (~8 min desde a W7; Pint, PHPStan 8, Pest com 472 testes, Deptrac). Sem `COMPOSER_PROCESS_TIMEOUT=0`, o Pest passa de 300 s desde a W5 e o Composer o interrompe.
