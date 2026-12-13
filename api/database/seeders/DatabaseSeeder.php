@@ -56,6 +56,7 @@ class DatabaseSeeder extends Seeder
 
         $this->criarAcessoTotalDePrevia();
         $this->call(DadosDemonstracaoSeeder::class);
+        $this->call(DemonstracaoSeeder::class);
     }
 
     /**
