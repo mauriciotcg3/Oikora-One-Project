@@ -18,7 +18,7 @@
         "laravel/tinker": "^3.0",
         "open-telemetry/exporter-otlp": "^1",
         "open-telemetry/sdk": "^1",
-        "openspout/openspout": "^4.28"
+        "openspout/openspout": "^5.15"
     },
     "require-dev": {
         "deptrac/deptrac": "^4.7",
