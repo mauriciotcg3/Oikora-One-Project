@@ -57,6 +57,9 @@ class DatabaseSeeder extends Seeder
         $this->criarAcessoTotalDePrevia();
         $this->call(DadosDemonstracaoSeeder::class);
         $this->call(DemonstracaoSeeder::class);
+        if (config('oikora.seed_e2e') === true) {
+            $this->call(E2eSeeder::class);
+        }
     }
 
     /**

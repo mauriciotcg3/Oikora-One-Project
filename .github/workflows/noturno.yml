@@ -1,5 +1,5 @@
-# Noturno em dia útil, na `main` (OIK-ADR-0010 §7). Playwright + axe e a suíte de migração entram com a
-# T-45; por enquanto roda a verificação completa de dependências.
+# Noturno em dia útil, na `main` (OIK-ADR-0010 §7): verificação completa de dependências e as jornadas
+# críticas no Playwright + axe (T-45). A suíte de migração entra com a spec de migração.
 name: Noturno
 
 on:
@@ -34,8 +34,45 @@ jobs:
       - name: pnpm audit
         run: pnpm audit
 
+  # T-45: login com 2FA, troca de organização, ficha com categoria sensível e elevação, contra a API real
+  # com PostgreSQL e dados fictícios do seeder (ambiente `local`: adapters falsos gravam os códigos em log).
   jornadas:
     name: Jornadas críticas (Playwright + axe)
     runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      CI: 'true'
+      COMPOSE: docker compose --env-file versoes.env -f compose.yaml -f compose-dev.yaml -f web/e2e/compose-e2e.yaml
     steps:
-      - run: echo "Entra com a T-45 (OIK-SPEC-0001)."
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Subir a pilha (API, Postgres, workers, Vite) com o seed
+        run: $COMPOSE up -d --build --wait --wait-timeout 900
+
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26.13.0
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Navegador do Playwright
+        run: pnpm --filter web exec playwright install --with-deps chromium
+
+      - name: Jornadas
+        run: pnpm --filter web e2e
+
+      - name: Relatório do Playwright
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-relatorio
+          path: |
+            web/playwright-report
+            web/test-results
+          retention-days: 7
+
+      - name: Logs da pilha
+        if: failure()
+        run: $COMPOSE logs --no-color --tail 300 api worker-codigos web

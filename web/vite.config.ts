@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { loadEnv, type Connect, type Plugin } from 'vite'
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 
 // Cada entrada é uma SPA (OIK-ADR-0006 §1): /painel e /painel/* servem painel.html.
 const reescreverEntradas: Connect.NextHandleFunction = (req, _res, next) => {
@@ -35,6 +35,8 @@ export default defineConfig(({ mode }) => {
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    // `e2e/` é do Playwright (T-45), não do Vitest.
+    exclude: [...configDefaults.exclude, 'e2e/**'],
     css: false,
     restoreMocks: true,
     // Os arquivos rodam em paralelo e a primeira renderização com MUI é lenta; 5 s oscilava (login, shell).

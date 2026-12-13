@@ -1055,7 +1055,7 @@ As dependências formais e os conflitos de arquivos prevalecem sobre a divisão 
 - **Resultado esperado antes do código existir:** FALHAR (Red), com aprovação do usuário antes da implementação.
 - **Critério de aceite final:** testes Green no workflow noturno.
 - **Regra de negócio associada:** nenhuma nova.
-- **Status:** Pendente
+- **Status:** Codificada em W10 (2026-12-07): `web/e2e/{login2fa,trocaOrganizacao,fichaSensivel,elevacao}.spec.ts` contra a pilha do Compose (`web/e2e/compose-e2e.yaml`: chaves de cifra de teste e elevação ociosa de 1 min), com o código de 2FA lido do log dos adapters falsos e axe (WCAG 2.2 AA) em todas as telas das jornadas; `E2eSeeder` (administrador com 2FA e dois acessos, tipo sanguíneo na ficha); job `jornadas` do `noturno.yml`. As jornadas acharam e corrigiram o menu lateral com `<a>` direto no `<ul>` (axe `list`, sério) e a troca de organização devolvendo 409 na própria aba (cache invalidado em vez de descartado). 6 jornadas Green localmente; o Green no workflow noturno fica para a primeira execução na `main`. Ver `execution/w10.md`.
 
 ---
 
