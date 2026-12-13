@@ -895,16 +895,16 @@
         },
         {
             "name": "giggsey/libphonenumber-for-php",
-            "version": "9.0.43",
+            "version": "9.0.45",
             "source": {
                 "type": "git",
                 "url": "https://github.com/giggsey/libphonenumber-for-php.git",
-                "reference": "75a801c3dbf9a675e4bc83e0da2c2142fcc5344d"
+                "reference": "cb0c932fea59ef8c7a9b1ccbc892a41a7c7531be"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/giggsey/libphonenumber-for-php/zipball/75a801c3dbf9a675e4bc83e0da2c2142fcc5344d",
-                "reference": "75a801c3dbf9a675e4bc83e0da2c2142fcc5344d",
+                "url": "https://api.github.com/repos/giggsey/libphonenumber-for-php/zipball/cb0c932fea59ef8c7a9b1ccbc892a41a7c7531be",
+                "reference": "cb0c932fea59ef8c7a9b1ccbc892a41a7c7531be",
                 "shasum": ""
             },
             "require": {
@@ -967,7 +967,7 @@
                 "issues": "https://github.com/giggsey/libphonenumber-for-php/issues",
                 "source": "https://github.com/giggsey/libphonenumber-for-php"
             },
-            "time": "2026-11-06T10:00:34+00:00"
+            "time": "2026-12-04T12:15:06+00:00"
         },
         {
             "name": "giggsey/locale",
