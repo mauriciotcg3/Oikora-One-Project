@@ -1,0 +1,116 @@
+name: Habilitar auto-merge
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Número do pull request
+        required: true
+        type: number
+      head_sha:
+        description: SHA aprovado pela revisão automática
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: habilitar-auto-merge-${{ inputs.pr_number }}
+  cancel-in-progress: true
+
+jobs:
+  enable:
+    name: Revalidar e habilitar merge squash
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Validar revisão limpa do SHA atual
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          PR_NUMBER: ${{ inputs.pr_number }}
+          EXPECTED_HEAD_SHA: ${{ inputs.head_sha }}
+        with:
+          script: |
+            const number = Number(process.env.PR_NUMBER);
+            const expectedHead = process.env.EXPECTED_HEAD_SHA;
+            if (!Number.isSafeInteger(number) || number < 1) {
+              throw new Error("pr_number deve ser um inteiro positivo");
+            }
+            if (!/^[0-9a-f]{40}$/i.test(expectedHead)) {
+              throw new Error("head_sha deve ser um SHA completo");
+            }
+
+            const { data: repository } = await github.rest.repos.get(context.repo);
+            if (!repository.allow_auto_merge) {
+              throw new Error("O auto-merge nativo ainda não está habilitado no repositório");
+            }
+
+            const { data: pr } = await github.rest.pulls.get({
+              ...context.repo,
+              pull_number: number,
+            });
+            if (pr.state !== "open" || pr.draft || pr.head.sha !== expectedHead) {
+              throw new Error("O PR não está aberto, deixou de estar pronto ou o SHA ficou obsoleto");
+            }
+            if (pr.head.repo?.full_name !== process.env.GITHUB_REPOSITORY) {
+              throw new Error("Auto-merge automático não é permitido para PR de fork");
+            }
+
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              ...context.repo,
+              pull_number: number,
+              per_page: 100,
+            });
+            const protectedPatterns = [
+              /^\.github\//,
+              /(^|\/)AGENTS\.md$/,
+              /^\.agents\//,
+              /^\.codex\//,
+              /^\.aws\//,
+              /^docs\/agents\//,
+              /^docs\/adr\//,
+              /^infra\//,
+              /(^|\/)\.env(?:\.|$)/,
+              /(^|\/)Dockerfile(?:\.|$)/,
+              /^compose(?:\..+)?\.ya?ml$/,
+              /^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|versoes\.env|dev|dev\.env)$/,
+              /^api\/(composer\.(?:json|lock)|openapi\.json)$/,
+              /^api\/(config|bootstrap|database\/migrations)\//,
+              /^packages\/api-contrato\/src\/esquema\.ts$/,
+            ];
+            if (files.some(file => protectedPatterns.some(pattern => pattern.test(file.filename)))) {
+              throw new Error("PR com arquivo protegido exige revisão e merge humanos");
+            }
+
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
+              ...context.repo,
+              pull_number: number,
+              per_page: 100,
+            });
+            const marker = `<!-- oikora-auto-review:clean head=${expectedHead} -->`;
+            const trustedReview = reviews.some(review =>
+              review.user?.login === "github-actions[bot]" &&
+              review.commit_id === expectedHead &&
+              review.state === "COMMENTED" &&
+              review.body?.includes(marker) &&
+              review.body?.includes("gh-aw-workflow-id: revisao-automatica-pr"),
+            );
+            if (!trustedReview) {
+              throw new Error("Não existe revisão automática limpa e confiável para o SHA atual");
+            }
+
+            await github.graphql(
+              `mutation($pullRequestId: ID!) {
+                enablePullRequestAutoMerge(input: {
+                  pullRequestId: $pullRequestId,
+                  mergeMethod: SQUASH
+                }) {
+                  pullRequest { number }
+                }
+              }`,
+              { pullRequestId: pr.node_id },
+            );
+            core.notice(`Auto-merge squash habilitado para o PR #${number} no SHA ${expectedHead}`);
