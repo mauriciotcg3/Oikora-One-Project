@@ -10,7 +10,7 @@ use App\Modules\Organizacao\Application\CadastroDaOrganizacao;
 use App\Modules\Organizacao\Application\Governanca;
 use App\Modules\Organizacao\Application\Resultado;
 
-/** Edita nome e regional de uma igreja (P FR-001). A auditoria leva os nomes dos campos, não o nome. */
+/** Edita nome, cidade e regional de uma igreja (P FR-001). A auditoria leva os nomes dos campos, não os valores. */
 #[RequerPermissao(Permissao::IgrejasGerir)]
 #[AuditaCom(EventoAuditoria::IgrejaAtualizada)]
 final readonly class EditarIgrejaAction
@@ -20,7 +20,7 @@ final readonly class EditarIgrejaAction
         private CadastroDaOrganizacao $cadastro,
     ) {}
 
-    /** @param  array{nome?: string, regional_id?: int|null}  $dados */
+    /** @param  array{nome?: string, regional_id?: int|null, cidade?: string|null}  $dados */
     public function executar(string $uuid, array $dados): Resultado
     {
         if ($negada = $this->governanca->negada(Permissao::IgrejasGerir)) {

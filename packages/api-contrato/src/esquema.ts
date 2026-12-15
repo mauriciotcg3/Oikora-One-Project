@@ -3830,6 +3830,7 @@ export interface operations {
                     nome: string;
                     /** Format: uuid */
                     regional?: string | null;
+                    cidade?: string | null;
                 };
             };
         };
@@ -3860,6 +3861,7 @@ export interface operations {
                     nome?: string;
                     /** Format: uuid */
                     regional?: string | null;
+                    cidade?: string | null;
                 };
             };
         };

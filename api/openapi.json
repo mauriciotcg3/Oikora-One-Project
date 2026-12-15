@@ -4347,6 +4347,14 @@
                                             "null"
                                         ],
                                         "format": "uuid"
+                                    },
+                                    "cidade": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "minLength": 2,
+                                        "maxLength": 120
                                     }
                                 },
                                 "required": [
@@ -4406,6 +4414,14 @@
                                             "null"
                                         ],
                                         "format": "uuid"
+                                    },
+                                    "cidade": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "minLength": 2,
+                                        "maxLength": 120
                                     }
                                 }
                             }

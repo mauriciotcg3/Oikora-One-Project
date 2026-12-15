@@ -12,13 +12,13 @@ final class IgrejasPublicasPostgres implements IgrejasPublicas
 
     public function buscar(string $termo): array
     {
-        /** @var list<object{igreja_uuid: string, igreja_nome: string}> $igrejas */
+        /** @var list<object{igreja_uuid: string, igreja_nome: string, igreja_cidade: string|null}> $igrejas */
         $igrejas = DB::select('select * from organizacao_buscar_igrejas_publicas(?, ?)', [$termo, self::LIMITE]);
 
         return array_map(static fn (object $igreja): array => [
             'id' => $igreja->igreja_uuid,
             'nome' => $igreja->igreja_nome,
-            'cidade' => null,
+            'cidade' => $igreja->igreja_cidade,
         ], $igrejas);
     }
 

@@ -13,7 +13,10 @@ return new class extends Migration
     public function up(): void
     {
         DB::unprepared(<<<'SQL'
-            create or replace function organizacao_buscar_igrejas_publicas(p_termo text, p_limite integer)
+            -- O migrate:fresh não apaga funções, e a versão com a cidade (2026_12_15_000100) tem outro retorno.
+            drop function if exists organizacao_buscar_igrejas_publicas(text, integer);
+
+            create function organizacao_buscar_igrejas_publicas(p_termo text, p_limite integer)
             returns table (igreja_uuid uuid, igreja_nome text)
             language sql stable security definer set search_path = public, pg_temp as $$
                 select i.uuid, i.nome::text

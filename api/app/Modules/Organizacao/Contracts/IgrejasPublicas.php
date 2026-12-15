@@ -10,8 +10,7 @@ interface IgrejasPublicas
 {
     /**
      * Busca por parte do nome, sem diferenciar maiúsculas e acentos.
-     *
-     * `cidade` ainda não existe no cadastro de igrejas: vem null até o cadastro guardá-la.
+     * `cidade` vem null quando o cadastro da igreja não a tem.
      *
      * @return list<array{id: string, nome: string, cidade: string|null}> `id` é o identificador público
      */

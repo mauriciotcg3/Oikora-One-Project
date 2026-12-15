@@ -6,7 +6,7 @@ namespace App\Modules\Organizacao\Application;
  * Persistência da configuração da organização e das igrejas, sob a RLS da organização em contexto.
  *
  * @phpstan-type DadosOrganizacao array{uuid: string, nome: string, fuso: string, cor_primaria: string|null, modo_matricula: string, limite_whatsapp_mensal: int|null, email_contato: string|null, logo_path: string|null}
- * @phpstan-type DadosIgreja array{id: int, uuid: string, nome: string, regional_id: int|null}
+ * @phpstan-type DadosIgreja array{id: int, uuid: string, nome: string, regional_id: int|null, cidade: string|null}
  */
 interface CadastroDaOrganizacao
 {
@@ -23,8 +23,8 @@ interface CadastroDaOrganizacao
     public function igreja(string $uuid): ?array;
 
     /** @return DadosIgreja */
-    public function criarIgreja(int $organizacaoId, string $nome, ?int $regionalId): array;
+    public function criarIgreja(int $organizacaoId, string $nome, ?int $regionalId, ?string $cidade = null): array;
 
-    /** @param  array{nome?: string, regional_id?: int|null}  $mudancas */
+    /** @param  array{nome?: string, regional_id?: int|null, cidade?: string|null}  $mudancas */
     public function atualizarIgreja(int $igrejaId, array $mudancas): void;
 }

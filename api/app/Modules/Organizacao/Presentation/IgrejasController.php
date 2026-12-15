@@ -32,9 +32,12 @@ final class IgrejasController
         $dados = $request->validate([
             'nome' => ['required', 'string', 'min:2', 'max:120'],
             'regional' => ['sometimes', 'nullable', 'uuid', $this->regionalExiste()],
+            'cidade' => ['sometimes', 'nullable', 'string', 'min:2', 'max:120'],
         ]);
 
-        return $this->responder($acao->executar(trim($dados['nome']), $this->regionalId($dados['regional'] ?? null)));
+        return $this->responder($acao->executar(
+            trim($dados['nome']), $this->regionalId($dados['regional'] ?? null), $this->cidade($dados['cidade'] ?? null),
+        ));
     }
 
     public function editar(Request $request, string $igreja, EditarIgrejaAction $acao): JsonResponse
@@ -42,6 +45,7 @@ final class IgrejasController
         $dados = $request->validate([
             'nome' => ['sometimes', 'string', 'min:2', 'max:120'],
             'regional' => ['sometimes', 'nullable', 'uuid', $this->regionalExiste()],
+            'cidade' => ['sometimes', 'nullable', 'string', 'min:2', 'max:120'],
         ]);
 
         $mudancas = [];
@@ -50,6 +54,9 @@ final class IgrejasController
         }
         if (array_key_exists('regional', $dados)) {
             $mudancas['regional_id'] = $this->regionalId($dados['regional']);
+        }
+        if (array_key_exists('cidade', $dados)) {
+            $mudancas['cidade'] = $this->cidade($dados['cidade']);
         }
 
         return $this->responder($acao->executar($igreja, $mudancas));
@@ -69,13 +76,20 @@ final class IgrejasController
 
     /**
      * @param  DadosIgreja  $igreja
-     * @return array{uuid: string, nome: string, regional: array{uuid: string, nome: string}|null}
+     * @return array{uuid: string, nome: string, cidade: string|null, regional: array{uuid: string, nome: string}|null}
      */
     private function igreja(array $igreja): array
     {
         $regional = $igreja['regional_id'] === null ? null : ($this->catalogo->resumoRegionais([$igreja['regional_id']])[$igreja['regional_id']] ?? null);
 
-        return ['uuid' => $igreja['uuid'], 'nome' => $igreja['nome'], 'regional' => $regional];
+        return ['uuid' => $igreja['uuid'], 'nome' => $igreja['nome'], 'cidade' => $igreja['cidade'], 'regional' => $regional];
+    }
+
+    private function cidade(?string $cidade): ?string
+    {
+        $cidade = trim($cidade ?? '');
+
+        return $cidade === '' ? null : $cidade;
     }
 
     private function regionalId(?string $uuid): ?int

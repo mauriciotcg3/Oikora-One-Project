@@ -38,6 +38,31 @@ it('cria e edita igreja com igrejas.gerir, auditando sem o nome', function (): v
         ->assertJsonPath('data.*.nome', ['Congregação do Leste', 'Sede']);
 });
 
+it('guarda, troca e apaga a cidade da igreja, auditando só o nome do campo', function (): void {
+    entrarNoPainel($this->org, $this->sede, [Permissao::IgrejasGerir]);
+
+    $uuid = $this->postJson('/api/v1/painel/igrejas', ['nome' => 'Sede Sul', 'cidade' => '  Londrina '])
+        ->assertCreated()->assertJsonPath('data.cidade', 'Londrina')->json('data.uuid');
+    $this->putJson("/api/v1/painel/igrejas/{$uuid}", ['cidade' => 'Maringá'])
+        ->assertOk()->assertJsonPath('data.cidade', 'Maringá')->assertJsonPath('data.nome', 'Sede Sul');
+    $this->putJson("/api/v1/painel/igrejas/{$uuid}", ['nome' => 'Sede do Sul'])->assertOk()->assertJsonPath('data.cidade', 'Maringá');
+    $this->putJson("/api/v1/painel/igrejas/{$uuid}", ['cidade' => null])->assertOk()->assertJsonPath('data.cidade', null);
+    $this->getJson('/api/v1/painel/igrejas')->assertOk()->assertJsonPath('data.*.cidade', [null, null]);
+
+    $criada = auditoria('organizacao.igreja_criada');
+    $atualizadas = auditoria('organizacao.igreja_atualizada');
+    expect(json_decode($criada[0]->campos, true))->toBe(['nome', 'regional_id', 'cidade'])
+        ->and(array_map(fn (object $evento): array => json_decode($evento->campos, true), $atualizadas))->toEqualCanonicalizing([['cidade'], ['nome'], ['cidade']])
+        ->and(json_encode([$criada, $atualizadas]))->not->toContain('Londrina')->not->toContain('Maring');
+});
+
+it('recusa cidade curta ou longa demais', function (string $cidade): void {
+    entrarNoPainel($this->org, $this->sede, [Permissao::IgrejasGerir]);
+
+    $this->postJson('/api/v1/painel/igrejas', ['nome' => 'Nova', 'cidade' => $cidade])
+        ->assertUnprocessable()->assertJsonValidationErrors(['cidade']);
+})->with(['curta' => 'L', 'longa' => str_repeat('a', 121)]);
+
 it('recusa criar e editar igreja sem igrejas.gerir', function (): void {
     entrarNoPainel($this->org, $this->sede, [Permissao::PessoasVer, Permissao::PessoasCriar]);
     $sede = uuidDe('igrejas', $this->sede);

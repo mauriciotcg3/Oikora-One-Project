@@ -317,20 +317,23 @@ function EditorIgrejas(): ReactNode {
   const cliente = useQueryClient()
   const { retorno, avisar } = useRetorno()
   const [nome, setNome] = useState('')
+  const [cidade, setCidade] = useState('')
+  const cidadeValida = cidade.trim().length !== 1
   const consulta = useQuery({ queryKey: ['igrejas-config'], queryFn: listarIgrejas })
   const atualizar = (): Promise<unknown> => cliente.invalidateQueries({ queryKey: ['igrejas-config'] })
   const criar = useMutation({
-    mutationFn: () => criarIgreja(nome.trim()),
+    mutationFn: () => criarIgreja({ nome: nome.trim(), ...(cidade.trim() ? { cidade: cidade.trim() } : {}) }),
     onSuccess: (resposta) => {
       avisar(t('igrejas.adicionada', { nome: resposta.data.nome }))
       setNome('')
+      setCidade('')
       void atualizar()
       void cliente.invalidateQueries({ queryKey: ['pessoas', 'igrejas'] })
     },
   })
   const enviar = (evento: FormEvent): void => {
     evento.preventDefault()
-    if (nome.trim().length >= 2) criar.mutate()
+    if (nome.trim().length >= 2 && cidadeValida) criar.mutate()
   }
 
   return (
@@ -338,7 +341,8 @@ function EditorIgrejas(): ReactNode {
       <Secao titulo={t('igrejas.nova')}>
         <Box component="form" onSubmit={enviar} sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, alignItems: 'flex-start' }}>
           <TextField label={t('igrejas.nome')} value={nome} onChange={(e) => setNome(e.target.value)} sx={{ flex: '1 1 16rem' }} />
-          <Button type="submit" variant="contained" disabled={nome.trim().length < 2 || criar.isPending} sx={{ mt: 0.75 }}>
+          <TextField label={t('igrejas.cidadeNova')} helperText={t('igrejas.cidadeAjuda')} value={cidade} onChange={(e) => setCidade(e.target.value)} sx={{ flex: '1 1 14rem' }} slotProps={{ htmlInput: { maxLength: 120 } }} />
+          <Button type="submit" variant="contained" disabled={nome.trim().length < 2 || !cidadeValida || criar.isPending} sx={{ mt: 0.75 }}>
             {t('igrejas.adicionar')}
           </Button>
         </Box>
@@ -366,7 +370,10 @@ function EditorIgreja({ igreja, aoSalvar }: { igreja: Igreja; aoSalvar: () => vo
   const { t } = useTranslation('organizacao')
   const mensagemDeErro = useMensagemDeErro()
   const [nome, setNome] = useState(igreja.nome)
-  const salvar = useMutation({ mutationFn: () => editarIgreja(igreja.uuid, { nome: nome.trim() }), onSuccess: aoSalvar })
+  const [cidade, setCidade] = useState(igreja.cidade ?? '')
+  const mudou = nome.trim() !== igreja.nome || cidade.trim() !== (igreja.cidade ?? '')
+  const valida = nome.trim().length >= 2 && cidade.trim().length !== 1
+  const salvar = useMutation({ mutationFn: () => editarIgreja(igreja.uuid, { nome: nome.trim(), cidade: cidade.trim() || null }), onSuccess: aoSalvar })
   const enviar = (evento: FormEvent): void => {
     evento.preventDefault()
     salvar.mutate()
@@ -375,8 +382,9 @@ function EditorIgreja({ igreja, aoSalvar }: { igreja: Igreja; aoSalvar: () => vo
     <Box component="li" sx={{ p: 2, borderRadius: 3, bgcolor: 'afundado', display: 'grid', gap: 1 }}>
       <Box component="form" onSubmit={enviar} sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, alignItems: 'center' }}>
         <TextField size="small" label={t('igrejas.nomeIgreja')} value={nome} onChange={(e) => setNome(e.target.value)} sx={{ flex: '1 1 14rem' }} slotProps={{ htmlInput: { 'aria-label': t('igrejas.renomearDe', { nome: igreja.nome }) } }} />
+        <TextField size="small" label={t('igrejas.cidade')} value={cidade} onChange={(e) => setCidade(e.target.value)} sx={{ flex: '1 1 10rem' }} slotProps={{ htmlInput: { 'aria-label': t('igrejas.cidadeDe', { nome: igreja.nome }), maxLength: 120 } }} />
         <Chip size="small" variant="outlined" label={igreja.regional?.nome ? t('igrejas.regional', { nome: igreja.regional.nome }) : t('igrejas.semRegional')} />
-        <Button type="submit" size="small" variant="outlined" disabled={nome.trim().length < 2 || nome.trim() === igreja.nome || salvar.isPending} aria-label={t('igrejas.salvarDe', { nome: igreja.nome })}>
+        <Button type="submit" size="small" variant="outlined" disabled={!valida || !mudou || salvar.isPending} aria-label={t('igrejas.salvarDe', { nome: igreja.nome })}>
           {t('salvar')}
         </Button>
       </Box>

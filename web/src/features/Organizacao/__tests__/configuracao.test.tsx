@@ -36,6 +36,40 @@ describe('configuração da organização', () => {
     expect(await screen.findByText('Igreja Norte foi adicionada.')).toBeInTheDocument()
   })
 
+  it('cadastra a igreja com a cidade e altera só a cidade de uma que já existe', async () => {
+    let criada: unknown
+    let editada: unknown
+    servidor.use(
+      http.get('*/api/v1/painel/organizacao', () => HttpResponse.json({ data: ORGANIZACAO })),
+      http.get('*/api/v1/painel/igrejas', () => HttpResponse.json({ data: [{ uuid: 'i1', nome: 'Sede', cidade: 'Londrina', regional: null }] })),
+      http.post('*/api/v1/painel/igrejas', async ({ request }) => {
+        criada = await request.json()
+        return HttpResponse.json({ data: { uuid: 'i2', nome: 'Sede Sul', cidade: 'Cambé', regional: null } }, { status: 201 })
+      }),
+      http.put('*/api/v1/painel/igrejas/i1', async ({ request }) => {
+        editada = await request.json()
+        return HttpResponse.json({ data: { uuid: 'i1', nome: 'Sede', cidade: 'Maringá', regional: null } })
+      }),
+    )
+    const usuario = userEvent.setup()
+    renderizarNaRota(<TelaConfiguracao />, TEXTOS, '/configuracao?aba=igrejas')
+
+    await usuario.type(await screen.findByLabelText('Nome da nova igreja'), 'Sede Sul')
+    await usuario.type(screen.getByLabelText('Cidade da nova igreja'), 'Cambé')
+    await usuario.click(screen.getByRole('button', { name: 'Adicionar' }))
+    await waitFor(() => expect(criada).toEqual({ nome: 'Sede Sul', cidade: 'Cambé' }))
+
+    const cidade = await screen.findByRole('textbox', { name: 'Cidade da igreja Sede' })
+    expect(cidade).toHaveValue('Londrina')
+    const salvar = screen.getByRole('button', { name: 'Salvar a igreja Sede' })
+    expect(salvar).toBeDisabled()
+    await usuario.clear(cidade)
+    await usuario.type(cidade, 'Maringá')
+    await usuario.click(salvar)
+    await waitFor(() => expect(editada).toEqual({ nome: 'Sede', cidade: 'Maringá' }))
+    expect(await screen.findByText('Igreja salva.')).toBeInTheDocument()
+  })
+
   it('escolhe campos obrigatórios pelo nome legível e salva a lista do vínculo', async () => {
     let corpo: unknown
     servidor.use(

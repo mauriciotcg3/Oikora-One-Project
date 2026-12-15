@@ -64,6 +64,17 @@ it('busca igrejas sem sessão e devolve só nome, cidade e identificador públic
         ->and($igrejas[1]['id'])->toBe(uuidDe('igrejas', $this->sede));
 });
 
+it('separa igrejas de mesmo nome pela cidade', function (): void {
+    foreach (['Maringá', 'Londrina', null] as $cidade) {
+        $igreja = criarIgreja(criarOrganizacao('Rede '.($cidade ?? 'sem cidade')), 'Igreja Esperança');
+        DB::connection('pgsql_dono')->table('igrejas')->where('id', $igreja)->update(['cidade' => $cidade]);
+    }
+
+    $this->getJson('/api/v1/igrejas/busca?q=esperanca')->assertOk()
+        ->assertJsonPath('data.*.nome', array_fill(0, 3, 'Igreja Esperança'))
+        ->assertJsonPath('data.*.cidade', ['Londrina', 'Maringá', null]);
+});
+
 it('acha a igreja sem acento e não trata curinga como busca', function (): void {
     $this->getJson('/api/v1/igrejas/busca?q='.urlencode('congregacao'))->assertOk()->assertJsonPath('data.*.nome', ['Congregação Norte']);
     $this->getJson('/api/v1/igrejas/busca?q='.urlencode('%%%'))->assertOk()->assertJsonPath('data', []);
