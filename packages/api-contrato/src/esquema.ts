@@ -54,6 +54,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/igrejas/busca": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Busca pública de igrejas, para pedir vínculo. Só identificador público, nome e cidade */
+        get: operations["presentation.buscaIgrejas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/painel/pessoas/duplicidade": {
         parameters: {
             query?: never;
@@ -144,6 +161,56 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["caixaAvisos.marcarLido"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/ministerios/{ministerio}/cargos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["cargos.listar"];
+        put?: never;
+        post: operations["cargos.criar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/cargos/{cargo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["cargos.alterar"];
+        post?: never;
+        /** Exclui o cargo. O ocupante perde o cargo na hora e continua membro do ministério */
+        delete: operations["cargos.excluir"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/cargos/{cargo}/ocupante": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Põe a Pessoa no cargo, no lugar de quem estiver. `pessoa` null deixa o cargo vago */
+        put: operations["cargos.ocupante"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -294,6 +361,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/painel/agenda": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agenda do mês: cultos, feriados nacionais e dias sem culto */
+        get: operations["cultos.agenda"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/cultos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cultos do mês, das igrejas em que a pessoa gere a programação */
+        get: operations["cultos.listar"];
+        put?: never;
+        post: operations["cultos.criar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/cultos/{culto}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["cultos.alterar"];
+        post?: never;
+        /** Cancela o culto: ele sai da agenda, e as escalas dele guardam o histórico */
+        delete: operations["cultos.excluir"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/painel/novos-convertidos": {
         parameters: {
             query?: never;
@@ -369,6 +487,44 @@ export interface paths {
         put?: never;
         post: operations["avisos.descadastro"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/dias-bloqueados": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bloqueios em vigor e futuros, das igrejas da pessoa e os de todas as igrejas */
+        get: operations["diasBloqueados.listar"];
+        put?: never;
+        /**
+         * Bloqueia o período. `igreja` null vale para todas. Havendo cultos, responde 409 com a lista até vir
+         *     `confirmar`, que os cancela
+         */
+        post: operations["diasBloqueados.bloquear"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/dias-bloqueados/{bloqueio}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Libera o período. Os cultos cancelados não voltam */
+        delete: operations["diasBloqueados.desbloquear"];
         options?: never;
         head?: never;
         patch?: never;
@@ -680,6 +836,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/painel/ministerios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ministérios ativos e inativos das igrejas em que a pessoa os gere */
+        get: operations["ministerios.listar"];
+        put?: never;
+        post: operations["ministerios.criar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/ministerios/{ministerio}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Grava o ministério inteiro: campo opcional que não vier é limpo, menos `ativo`, que fica como está.
+         *     Com sub-ministérios ativos, `ativo: false` responde 422 com a lista deles
+         */
+        put: operations["ministerios.alterar"];
+        post?: never;
+        /** Exclui com os cargos e membros. Com sub-ministérios ativos, responde 422 com a lista deles */
+        delete: operations["ministerios.excluir"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/painel/configuracao/obrigatorios": {
         parameters: {
             query?: never;
@@ -803,6 +997,88 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["papeis.removerAtribuicao"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/conta/pedidos-vinculo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pedidos da própria conta, do mais novo para o mais antigo */
+        get: operations["pedidosVinculo.meus"];
+        put?: never;
+        post: operations["pedidosVinculo.pedir"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/pedidos-vinculo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pedidos pendentes das igrejas em que a secretaria decide, com as Pessoas parecidas */
+        get: operations["pedidosVinculo.listar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/pedidos-vinculo/{pedido}/ligar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pedidosVinculo.ligar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/pedidos-vinculo/{pedido}/criar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pedidosVinculo.criar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/pedidos-vinculo/{pedido}/recusar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pedidosVinculo.recusar"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1390,6 +1666,11 @@ export interface components {
          */
         TipoAviso: "convite.painel" | "servico.transferencia_solicitada" | "servico.transferencia_decidida" | "servico.exportacao_pronta" | "servico.limite_whatsapp_alerta" | "servico.limite_whatsapp_atingido" | "servico.vinculo_decidido" | "servico.escala_publicada" | "servico.escala_lembrete" | "servico.escala_cobranca" | "servico.escala_recusa_lider" | "servico.escala_sem_resposta_lider" | "servico.escala_cancelada" | "servico.vaga_aberta" | "servico.pesquisa_disponibilidade" | "servico.troca_proposta" | "servico.troca_aceita" | "servico.troca_expirada" | "servico.troca_aprovacao" | "servico.cargo_atribuido" | "servico.cargo_retirado" | "servico.delegacao_concedida" | "servico.delegacao_retirada" | "servico.pedido_servir" | "servico.pedido_servir_decidido" | "servico.aviso_ministerio" | "servico.agradecimento" | "servico.aniversario_equipe" | "servico.parabens" | "servico.piloto" | "servico.resumo_semanal" | "servico.relatorio_mensal" | "servico.clima_aberta" | "servico.clima_lembrete" | "servico.pessoa_saiu_escala";
         /**
+         * TipoCulto
+         * @enum {string}
+         */
+        TipoCulto: "culto" | "reuniao" | "evento" | "especial";
+        /**
          * TipoJornada
          * @enum {string}
          */
@@ -1548,6 +1829,46 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "presentation.buscaIgrejas": {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            nome: string;
+                            cidade: string | null;
+                        }[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "cadastroRapido.duplicidade": {
@@ -1789,6 +2110,144 @@ export interface operations {
                     };
                 };
             };
+        };
+    };
+    "cargos.listar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ministerio: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string | {
+                        data: unknown[];
+                    };
+                };
+            };
+        };
+    };
+    "cargos.criar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ministerio: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    nome: string;
+                    lideranca: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "cargos.alterar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cargo: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    nome: string;
+                    lideranca: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "cargos.excluir": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cargo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    "cargos.ocupante": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cargo: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    pessoa: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
         };
     };
     "conta.confirmarSenha": {
@@ -2166,6 +2625,171 @@ export interface operations {
             };
         };
     };
+    "cultos.agenda": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            mes: string;
+                            cultos: unknown[];
+                            feriados: unknown[];
+                            bloqueios: unknown[];
+                        };
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "authz.denied";
+                    };
+                };
+            };
+        };
+    };
+    "cultos.listar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "authz.denied";
+                    };
+                };
+            };
+        };
+    };
+    "cultos.criar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    igreja: string;
+                    tipo: components["schemas"]["TipoCulto"];
+                    titulo: string;
+                    /** Format: date */
+                    data: string;
+                    inicio: string;
+                    fim?: string | null;
+                    recado?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "cultos.alterar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                culto: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    tipo: components["schemas"]["TipoCulto"];
+                    titulo: string;
+                    /** Format: date */
+                    data: string;
+                    inicio: string;
+                    fim?: string | null;
+                    recado?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "cultos.excluir": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                culto: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     "datasDaFe.novosConvertidos": {
         parameters: {
             query?: never;
@@ -2353,6 +2977,124 @@ export interface operations {
                         message: string;
                     };
                 };
+            };
+        };
+    };
+    "diasBloqueados.listar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "authz.denied";
+                    };
+                };
+            };
+        };
+    };
+    "diasBloqueados.bloquear": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    igreja: string | null;
+                    /** Format: date */
+                    inicio: string;
+                    /** Format: date */
+                    fim: string;
+                    motivo: string;
+                    confirmar?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown;
+                        meta: {
+                            cultos_cancelados: unknown[];
+                        };
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        codigo: "cultos_no_periodo" | "campos_invalidos" | "authz.denied" | null;
+                        cultos: unknown[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "diasBloqueados.desbloquear": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bloqueio: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -3389,6 +4131,149 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "ministerios.listar": {
+        parameters: {
+            query?: {
+                igreja?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "authz.denied";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "ministerios.criar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    igreja: string;
+                    nome: string;
+                    descricao?: string | null;
+                    cor?: string | null;
+                    /** Format: uuid */
+                    pai?: string | null;
+                    troca_aprovacao?: boolean;
+                    usa_repertorio?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "ministerios.alterar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ministerio: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ativo?: boolean;
+                    nome: string;
+                    descricao?: string | null;
+                    cor?: string | null;
+                    /** Format: uuid */
+                    pai?: string | null;
+                    troca_aprovacao?: boolean;
+                    usa_repertorio?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "ministerios.excluir": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ministerio: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        codigo: string | null;
+                        subministerios: unknown[];
+                    };
+                };
+            };
+        };
+    };
     "obrigatorios.mostrar": {
         parameters: {
             query?: never;
@@ -3733,6 +4618,201 @@ export interface operations {
                 };
                 content?: never;
             };
+        };
+    };
+    "pedidosVinculo.meus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            igreja: {
+                                id: string;
+                                nome: string;
+                            };
+                            estado: string;
+                            motivo: string | null;
+                            pedido_em: string;
+                            decidido_em: string | null;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "pedidosVinculo.pedir": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    igreja: string;
+                    nome: string;
+                    /** Format: date */
+                    nascimento: string;
+                    mensagem?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "pedidosVinculo.listar": {
+        parameters: {
+            query?: {
+                pagina?: number;
+                por_pagina?: "25" | "50" | "100";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                        meta: {
+                            pagina: number;
+                            por_pagina: number;
+                            total: number;
+                        };
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "authz.denied";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "pedidosVinculo.ligar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pedido: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    pessoa: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "pedidosVinculo.criar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pedido: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    "pedidosVinculo.recusar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pedido: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    motivo: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
         };
     };
     "pessoas.buscar": {

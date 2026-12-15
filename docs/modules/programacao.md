@@ -1,16 +1,22 @@
 # Módulo: Programação
 
-**Última atualização:** 2026-12-10
+**Última atualização:** 2026-12-15
 **Arquivos principais:** `api/app/Modules/Programacao/**`; `api/app/Shared/Modulos/**`; `api/app/Shared/Rotinas/**`
 
 ## Visão geral
 
-Cultos, dias sem culto e programação fixa da igreja. Nesta onda existe só o esqueleto.
+Cultos e eventos da igreja, dias sem culto, feriados nacionais e a agenda do mês. A programação fixa chega na T-08.
 
 ## Regras de negócio ativas
 
 | ID | Regra | Onde está implementada | Origem |
 |---|---|---|---|
+| FR-013 | Com `programacao.gerir` na igreja, a secretaria cria, altera e cancela cultos (`culto`, `reuniao`, `evento`, `especial`). Culto de outra igreja é 404. O culto não troca de igreja. | `Application/Cultos/*` | OIK-SPEC-0006 T-06 |
+| — | Excluir um culto é cancelar: ele sai da agenda, mas a linha fica para o histórico das escalas. | `Application/Cultos/Cancelamento.php` | OIK-SPEC-0006 T-06 |
+| RN-16 | Dias sem culto: até 62 dias, contando as duas pontas. Culto em dia bloqueado é recusado, ao criar e ao mudar a data (`dia_bloqueado`). Todas as igrejas só com `programacao.bloqueios.todas`. | `Domain/PeriodoSemCulto.php`; `Application/DiasBloqueados/*` | OIK-SPEC-0006 T-06 |
+| RN-16 | Bloquear período com cultos pede confirmação (409 `cultos_no_periodo`, com a lista). Confirmado, cancela cada um. Desbloquear não recria. | `Application/DiasBloqueados/BloquearPeriodoAction.php` | OIK-SPEC-0006 T-06; BR-012 |
+| — | Uma mudança de agenda por vez em cada organização, para um culto não entrar num dia que está sendo bloqueado. | `DiasBloqueadosPostgres::travarAgenda` | OIK-SPEC-0006 T-06 |
+| — | Feriados nacionais são calculados, fixos e móveis a partir da Páscoa. Só informam: não impedem culto. | `Domain/Feriados.php` | OIK-ADR-0018 §1 |
 | RN-23 | As rotinas rodam uma vez por organização disponível, com o contexto de RLS dela e a hora no fuso dela. | `Infrastructure/Console/RodarRotinas`; `RodarRotinaDaOrganizacao` | OIK-SPEC-0006 T-04; OIK-ADR-0018 §5 |
 | — | A falha de uma rotina desfaz só o que ela gravou, vai para o log e não impede as demais; o próximo ciclo tenta de novo. | `RodarRotinaDaOrganizacao` | OIK-SPEC-0006 T-04 |
 | — | Programação não conhece Escalas; usa só os Contracts de Organização, Avisos, Auditoria, Autorização e Identidade. | `tests/Arquitetura/FronteirasEscalasTest.php` | OIK-ADR-0018 §3 |
@@ -19,11 +25,13 @@ Cultos, dias sem culto e programação fixa da igreja. Nesta onda existe só o e
 
 - `programacao:rotinas`: comando agregador, agendado todo dia às 5h em `api/routes/console.php`; distribui um job por organização e rotina.
 - `Infrastructure/Rotina`: interface `executar(int $organizacaoId, CarbonImmutable $agora)`. A rotina precisa ser idempotente.
-- Nenhuma rota ou Contract ainda.
+- **Painel (`/api/v1/painel`):** `GET /cultos?mes=&igreja=`, `POST /cultos`, `PUT|DELETE /cultos/{id}`, `GET /agenda?mes=&igreja=` (cultos, feriados e bloqueios), `GET /dias-bloqueados` (em vigor e futuros), `POST /dias-bloqueados` (`igreja` null = todas; `confirmar`), `DELETE /dias-bloqueados/{id}`.
+- **Contract `Cultos`:** `porId`, `porUuid` (também o cancelado), `doMes(igrejas, mês)` e `doDia(data)`.
+- **Eventos (`Contracts/Eventos`), depois do commit:** `CultoCancelado` (culto) e `CultoAlterado` (antes e depois), este só quando muda data, início ou fim. Quem ouve abre o próprio contexto da organização.
 
 ### Onde criar arquivos novos
 
-`ProgramacaoServiceProvider` descobre tudo por varredura (`ModuloServiceProvider`); task nova não edita o provider.
+`ProgramacaoServiceProvider` descobre tudo por varredura (`ModuloServiceProvider`); task nova só edita o provider para ligar uma interface à implementação.
 
 | O quê | Onde |
 |---|---|
@@ -35,8 +43,8 @@ Cultos, dias sem culto e programação fixa da igreja. Nesta onda existe só o e
 
 ## Dependências
 
-- **Depende de:** Contract `ConsultaOrganizacoes` (Organização) e Tenancy/RLS.
-- **É usado por:** nenhum módulo ainda; Escalas, pelos Contracts, a partir da W2.
+- **Depende de:** Contracts `ConsultaOrganizacoes` (fuso) e `CatalogoIgrejas` (Organização), `AlcanceAtual` (Autorização), `Auditoria` e Tenancy/RLS.
+- **É usado por:** Escalas, pelo Contract `Cultos` e pelos eventos, a partir da W4.
 
 ## Decisões arquiteturais relevantes
 
@@ -46,14 +54,18 @@ Cultos, dias sem culto e programação fixa da igreja. Nesta onda existe só o e
 
 ## Observabilidade — o que o suporte deve saber
 
-- **Eventos logados:** `programacao.rotina.concluida` (com `duration_ms`) e `programacao.rotina.falhou` (com a classe do erro, sem a mensagem, que pode ter dado pessoal), ambos com organização e rotina.
+- **Eventos logados:** `programacao.culto_criado`, `programacao.culto_alterado` (com `mudou_horario`) e `programacao.culto_cancelado` (com `motivo`: `exclusao` ou `dia_sem_culto`), com culto, igreja e data; `programacao.rotina.concluida` (com `duration_ms`) e `programacao.rotina.falhou` (com a classe do erro, sem a mensagem, que pode ter dado pessoal), ambos com organização e rotina.
+- **Auditoria:** `culto.cancelado` (com `dia_bloqueado_id` quando veio de um bloqueio), `programacao.dia_bloqueado` e `programacao.dia_desbloqueado`. Criar e alterar culto ficam só no log.
 
 ## Pontos em aberto / riscos conhecidos
 
-- O módulo só tem o esqueleto: o domínio chega a partir da W2 da OIK-SPEC-0006.
+- ⚠️ Cancelar ou alterar um culto ainda não mexe em escalas nem avisa ninguém: os eventos saem, e quem reage é a T-18.
+- ⚠️ `cultos.programacao_id` ainda não tem FK: a tabela de programação fixa nasce na T-08.
+- ⚠️ Culto que passa da meia-noite não cabe: o fim precisa ser depois do início, no mesmo dia.
 
 ## Changelog
 
 | Data | Mudança | Origem (task/spec/adr) |
 |---|---|---|
+| 2026-12-15 | Cultos, dias sem culto, feriados e agenda do mês; Contract `Cultos` e eventos `CultoCancelado` e `CultoAlterado`. | OIK-SPEC-0006 T-06 |
 | 2026-12-10 | Criação do módulo: provider por varredura e rotinas por organização. | OIK-SPEC-0006 T-04 |

@@ -1,6 +1,6 @@
 # Módulo: Organização
 
-**Última atualização:** 2026-11-17
+**Última atualização:** 2026-12-15
 **Arquivos principais:** `api/app/Modules/Organizacao/**`, `api/app/Shared/Arquivos/**`, `api/database/migrations/*organizacoes*`, `api/database/migrations/*igrejas*`, `api/config/filesystems.php` (disco `arquivos`)
 
 ## Visão geral
@@ -16,8 +16,11 @@ Dono da organização (o cliente, com estado, fuso e marca), das regionais e das
 | — | Igrejas: criar e editar pedem `igrejas.gerir` com escopo organização; não existe exclusão. A regional, opcional, precisa ser da organização. | `CriarIgrejaAction`; `EditarIgrejaAction`; `IgrejasController` | P FR-001; OIK-SPEC-0001 T-24 |
 | — | Toda mudança é auditada só com os nomes dos campos: `organizacao.configurada` (com modo de matrícula antes e depois), `organizacao.igreja_criada`, `organizacao.igreja_atualizada`. Nome e contato, texto livre, ficam fora. | `Governanca::auditar` | OIK-ADR-0005 §2 |
 | RN-17 | Provisionamento (`php artisan oikora:organizacao:provisionar {identificador}`), pela conexão `pgsql_plataforma` numa transação: organização `ativa` (ou `em_migracao` com `--em-migracao`), papéis prontos Administrador (todas as permissões) e Secretaria (Pessoas sem `pessoas.configurar`, sensíveis documentos, contatos e fé), primeira igreja, Pessoa do administrador e convite dele (Administrador, escopo organização, sem emissor). Grava `auditoria_plataforma` (comando, operador, motivo, organização). O identificador é único: repetir não cria nada. O seeder de dev usa o comando. | `ProvisionarOrganizacao` (Application e Console) | OIK-SPEC-0001 T-23 |
+| — | Busca pública de igrejas, para pedir vínculo: sem sessão, por parte do nome (3 letras ou mais), sem diferenciar maiúsculas e acentos, até 20 resultados e 30 pedidos por minuto. Só sai o identificador público, o nome e `cidade`. | `Presentation/BuscaIgrejasController`; função `organizacao_buscar_igrejas_publicas` | OIK-ADR-0003 §6; OIK-SPEC-0006 T-05 |
 
 ## Interfaces / contratos expostos
+- **Público:** `GET /api/v1/igrejas/busca?q=`.
+- **Contract `IgrejasPublicas`:** a mesma busca e `localizar(uuid)`, que dá os ids internos da igreja e da organização antes de haver contexto de RLS.
 - **Painel (`/api/v1/painel`):** `GET|PUT /organizacao`, `POST /organizacao/logo` (`tipo_conteudo`, `tamanho`; 201 com `url`, `metodo`, `cabecalhos`, `caminho`, `expira_em`), `GET|POST /igrejas`, `PUT /igrejas/{id}`.
 - **Contract `ConsultaOrganizacoes`:** organizações disponíveis, migração, `perfilDeEnvio` (uuid, nome, fuso e `email_contato`, para os avisos), `idPorUuid`, `uuidDe`, `modoMatricula`.
 - **Contract `CatalogoIgrejas`:** igrejas e regionais por id e uuid, com resumo (uuid e nome).
@@ -25,7 +28,7 @@ Dono da organização (o cliente, com estado, fuso e marca), das regionais e das
 
 ## Dependências
 - **Depende de:** `AlcanceAtual` (Autorização) e `Auditoria`; `Shared/Arquivos`.
-- **É usado por:** Avisos (remetente, fuso e contato de resposta), Pessoas (modo de matrícula e uuid para o prefixo da foto), Auditoria (fuso e igrejas na consulta), Autorização e Tenancy.
+- **É usado por:** Identidade (pedido de vínculo), Programação e Escalas (igrejas e fuso), Avisos (remetente, fuso e contato de resposta), Pessoas (modo de matrícula e uuid para o prefixo da foto), Auditoria (fuso e igrejas na consulta), Autorização e Tenancy.
 
 ## Decisões arquiteturais relevantes
 | ADR | Como afeta este módulo |
@@ -44,10 +47,12 @@ Dono da organização (o cliente, com estado, fuso e marca), das regionais e das
 - ⚠️ Produção precisa do disco S3 (pacote `league/flysystem-aws-s3-v3` e variáveis do bucket); hoje só o disco local com `serve` está configurado.
 - ⚠️ A URL assinada de `PUT` não limita o tamanho no armazenamento: o limite declarado é conferido na emissão. Com S3, avaliar POST com política de tamanho.
 - ⚠️ O tema do painel ainda não lê o logo (pendente da T-37/T-39).
+- ⚠️ `igrejas` não tem cidade, então a busca pública devolve `cidade: null`. Igrejas de mesmo nome ("Sede") ficam iguais para quem procura. Falta decidir onde a cidade é cadastrada.
 
 ## Changelog
 | Data | Mudança | Origem (task/spec/adr) |
 |---|---|---|
+| 2026-12-15 | Busca pública de igrejas e Contract `IgrejasPublicas`. | OIK-SPEC-0006 T-05 |
 | 2026-11-23 | Provisionamento da organização; `organizacoes.identificador`; `ConsultaOrganizacoes::limiteWhatsappMensal`. | OIK-SPEC-0001 T-23, T-20 |
 | 2026-11-07 | `organizacoes`, `regionais` e `igrejas` sob RLS; Contracts `ConsultaOrganizacoes` e `CatalogoIgrejas`. | OIK-SPEC-0001 T-03, T-08 |
 | 2026-11-17 | Configuração da organização (com `email_contato`), logo por URL assinada, cadastro e edição de igrejas com auditoria; `PerfilDeEnvio` para Avisos. | OIK-SPEC-0001 T-24 (e T-18) |

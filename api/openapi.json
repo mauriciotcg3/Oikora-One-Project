@@ -238,6 +238,91 @@
                 }
             }
         },
+        "/igrejas/busca": {
+            "get": {
+                "operationId": "presentation.buscaIgrejas",
+                "summary": "Busca p\u00fablica de igrejas, para pedir v\u00ednculo. S\u00f3 identificador p\u00fablico, nome e cidade",
+                "tags": [
+                    "BuscaIgrejas"
+                ],
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 3,
+                            "maxLength": 120
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "nome": {
+                                                        "type": "string"
+                                                    },
+                                                    "cidade": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "nome",
+                                                    "cidade"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/painel/pessoas/duplicidade": {
             "get": {
                 "operationId": "cadastroRapido.duplicidade",
@@ -815,6 +900,252 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/painel/ministerios/{ministerio}/cargos": {
+            "get": {
+                "operationId": "cargos.listar",
+                "tags": [
+                    "Cargos"
+                ],
+                "parameters": [
+                    {
+                        "name": "ministerio",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "cargos.criar",
+                "tags": [
+                    "Cargos"
+                ],
+                "parameters": [
+                    {
+                        "name": "ministerio",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "nome": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 80
+                                    },
+                                    "lideranca": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "nome",
+                                    "lideranca"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/painel/cargos/{cargo}": {
+            "put": {
+                "operationId": "cargos.alterar",
+                "tags": [
+                    "Cargos"
+                ],
+                "parameters": [
+                    {
+                        "name": "cargo",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "nome": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 80
+                                    },
+                                    "lideranca": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "nome",
+                                    "lideranca"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "cargos.excluir",
+                "summary": "Exclui o cargo. O ocupante perde o cargo na hora e continua membro do minist\u00e9rio",
+                "tags": [
+                    "Cargos"
+                ],
+                "parameters": [
+                    {
+                        "name": "cargo",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/painel/cargos/{cargo}/ocupante": {
+            "put": {
+                "operationId": "cargos.ocupante",
+                "summary": "P\u00f5e a Pessoa no cargo, no lugar de quem estiver. `pessoa` null deixa o cargo vago",
+                "tags": [
+                    "Cargos"
+                ],
+                "parameters": [
+                    {
+                        "name": "cargo",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "pessoa": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "uuid"
+                                    }
+                                },
+                                "required": [
+                                    "pessoa"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -1409,6 +1740,309 @@
                 }
             }
         },
+        "/painel/agenda": {
+            "get": {
+                "operationId": "cultos.agenda",
+                "summary": "Agenda do m\u00eas: cultos, feriados nacionais e dias sem culto",
+                "tags": [
+                    "Cultos"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "mes": {
+                                                    "type": "string"
+                                                },
+                                                "cultos": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "feriados": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "bloqueios": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                }
+                                            },
+                                            "required": [
+                                                "mes",
+                                                "cultos",
+                                                "feriados",
+                                                "bloqueios"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "codigo": {
+                                            "type": "string",
+                                            "const": "authz.denied"
+                                        }
+                                    },
+                                    "required": [
+                                        "codigo"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/painel/cultos": {
+            "get": {
+                "operationId": "cultos.listar",
+                "summary": "Cultos do m\u00eas, das igrejas em que a pessoa gere a programa\u00e7\u00e3o",
+                "tags": [
+                    "Cultos"
+                ],
+                "responses": {
+                    "403": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "codigo": {
+                                            "type": "string",
+                                            "const": "authz.denied"
+                                        }
+                                    },
+                                    "required": [
+                                        "codigo"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "cultos.criar",
+                "tags": [
+                    "Cultos"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "igreja": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    },
+                                    "tipo": {
+                                        "$ref": "#/components/schemas/TipoCulto"
+                                    },
+                                    "titulo": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 120
+                                    },
+                                    "data": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "inicio": {
+                                        "type": "string"
+                                    },
+                                    "fim": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "recado": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 500
+                                    }
+                                },
+                                "required": [
+                                    "igreja",
+                                    "tipo",
+                                    "titulo",
+                                    "data",
+                                    "inicio"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/painel/cultos/{culto}": {
+            "put": {
+                "operationId": "cultos.alterar",
+                "tags": [
+                    "Cultos"
+                ],
+                "parameters": [
+                    {
+                        "name": "culto",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "tipo": {
+                                        "$ref": "#/components/schemas/TipoCulto"
+                                    },
+                                    "titulo": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 120
+                                    },
+                                    "data": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "inicio": {
+                                        "type": "string"
+                                    },
+                                    "fim": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "recado": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 500
+                                    }
+                                },
+                                "required": [
+                                    "tipo",
+                                    "titulo",
+                                    "data",
+                                    "inicio"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "cultos.excluir",
+                "summary": "Cancela o culto: ele sai da agenda, e as escalas dele guardam o hist\u00f3rico",
+                "tags": [
+                    "Cultos"
+                ],
+                "parameters": [
+                    {
+                        "name": "culto",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/painel/novos-convertidos": {
             "get": {
                 "operationId": "datasDaFe.novosConvertidos",
@@ -1798,6 +2432,212 @@
                                     "required": [
                                         "message"
                                     ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/painel/dias-bloqueados": {
+            "get": {
+                "operationId": "diasBloqueados.listar",
+                "summary": "Bloqueios em vigor e futuros, das igrejas da pessoa e os de todas as igrejas",
+                "tags": [
+                    "DiasBloqueados"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "codigo": {
+                                            "type": "string",
+                                            "const": "authz.denied"
+                                        }
+                                    },
+                                    "required": [
+                                        "codigo"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "diasBloqueados.bloquear",
+                "summary": "Bloqueia o per\u00edodo. `igreja` null vale para todas. Havendo cultos, responde 409 com a lista at\u00e9 vir\n`confirmar`, que os cancela",
+                "tags": [
+                    "DiasBloqueados"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "igreja": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "uuid"
+                                    },
+                                    "inicio": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "fim": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "motivo": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                    },
+                                    "confirmar": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "igreja",
+                                    "inicio",
+                                    "fim",
+                                    "motivo"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {},
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "cultos_cancelados": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                }
+                                            },
+                                            "required": [
+                                                "cultos_cancelados"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "codigo": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "enum": [
+                                                "cultos_no_periodo",
+                                                "campos_invalidos",
+                                                "authz.denied",
+                                                null
+                                            ]
+                                        },
+                                        "cultos": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "codigo",
+                                        "cultos"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/painel/dias-bloqueados/{bloqueio}": {
+            "delete": {
+                "operationId": "diasBloqueados.desbloquear",
+                "summary": "Libera o per\u00edodo. Os cultos cancelados n\u00e3o voltam",
+                "tags": [
+                    "DiasBloqueados"
+                ],
+                "parameters": [
+                    {
+                        "name": "bloqueio",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
                                 }
                             }
                         }
@@ -4114,6 +4954,286 @@
                 }
             }
         },
+        "/painel/ministerios": {
+            "get": {
+                "operationId": "ministerios.listar",
+                "summary": "Minist\u00e9rios ativos e inativos das igrejas em que a pessoa os gere",
+                "tags": [
+                    "Ministerios"
+                ],
+                "parameters": [
+                    {
+                        "name": "igreja",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "403": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "codigo": {
+                                            "type": "string",
+                                            "const": "authz.denied"
+                                        }
+                                    },
+                                    "required": [
+                                        "codigo"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "ministerios.criar",
+                "tags": [
+                    "Ministerios"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "igreja": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    },
+                                    "nome": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 80
+                                    },
+                                    "descricao": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 500
+                                    },
+                                    "cor": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                    },
+                                    "pai": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "uuid"
+                                    },
+                                    "troca_aprovacao": {
+                                        "type": "boolean"
+                                    },
+                                    "usa_repertorio": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "igreja",
+                                    "nome"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/painel/ministerios/{ministerio}": {
+            "put": {
+                "operationId": "ministerios.alterar",
+                "summary": "Grava o minist\u00e9rio inteiro: campo opcional que n\u00e3o vier \u00e9 limpo, menos `ativo`, que fica como est\u00e1.\nCom sub-minist\u00e9rios ativos, `ativo: false` responde 422 com a lista deles",
+                "tags": [
+                    "Ministerios"
+                ],
+                "parameters": [
+                    {
+                        "name": "ministerio",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "ativo": {
+                                        "type": "boolean"
+                                    },
+                                    "nome": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 80
+                                    },
+                                    "descricao": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 500
+                                    },
+                                    "cor": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                    },
+                                    "pai": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "uuid"
+                                    },
+                                    "troca_aprovacao": {
+                                        "type": "boolean"
+                                    },
+                                    "usa_repertorio": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "nome"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "ministerios.excluir",
+                "summary": "Exclui com os cargos e membros. Com sub-minist\u00e9rios ativos, responde 422 com a lista deles",
+                "tags": [
+                    "Ministerios"
+                ],
+                "parameters": [
+                    {
+                        "name": "ministerio",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "codigo": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "subministerios": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "codigo",
+                                        "subministerios"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/painel/configuracao/obrigatorios": {
             "get": {
                 "operationId": "obrigatorios.mostrar",
@@ -4718,6 +5838,396 @@
                     },
                     "204": {
                         "description": "No content"
+                    }
+                }
+            }
+        },
+        "/conta/pedidos-vinculo": {
+            "get": {
+                "operationId": "pedidosVinculo.meus",
+                "summary": "Pedidos da pr\u00f3pria conta, do mais novo para o mais antigo",
+                "tags": [
+                    "PedidosVinculo"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "igreja": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "nome": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "nome"
+                                                        ]
+                                                    },
+                                                    "estado": {
+                                                        "type": "string"
+                                                    },
+                                                    "motivo": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "pedido_em": {
+                                                        "type": "string"
+                                                    },
+                                                    "decidido_em": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "igreja",
+                                                    "estado",
+                                                    "motivo",
+                                                    "pedido_em",
+                                                    "decidido_em"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "pedidosVinculo.pedir",
+                "tags": [
+                    "PedidosVinculo"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "igreja": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    },
+                                    "nome": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 120
+                                    },
+                                    "nascimento": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "mensagem": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 500
+                                    }
+                                },
+                                "required": [
+                                    "igreja",
+                                    "nome",
+                                    "nascimento"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/painel/pedidos-vinculo": {
+            "get": {
+                "operationId": "pedidosVinculo.listar",
+                "summary": "Pedidos pendentes das igrejas em que a secretaria decide, com as Pessoas parecidas",
+                "tags": [
+                    "PedidosVinculo"
+                ],
+                "parameters": [
+                    {
+                        "name": "pagina",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "por_pagina",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                "25",
+                                "50",
+                                "100"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "pagina": {
+                                                    "type": "integer"
+                                                },
+                                                "por_pagina": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "pagina",
+                                                "por_pagina",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "codigo": {
+                                            "type": "string",
+                                            "const": "authz.denied"
+                                        }
+                                    },
+                                    "required": [
+                                        "codigo"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/painel/pedidos-vinculo/{pedido}/ligar": {
+            "post": {
+                "operationId": "pedidosVinculo.ligar",
+                "tags": [
+                    "PedidosVinculo"
+                ],
+                "parameters": [
+                    {
+                        "name": "pedido",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "pessoa": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    }
+                                },
+                                "required": [
+                                    "pessoa"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/painel/pedidos-vinculo/{pedido}/criar": {
+            "post": {
+                "operationId": "pedidosVinculo.criar",
+                "tags": [
+                    "PedidosVinculo"
+                ],
+                "parameters": [
+                    {
+                        "name": "pedido",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/painel/pedidos-vinculo/{pedido}/recusar": {
+            "post": {
+                "operationId": "pedidosVinculo.recusar",
+                "tags": [
+                    "PedidosVinculo"
+                ],
+                "parameters": [
+                    {
+                        "name": "pedido",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "motivo": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 500
+                                    }
+                                },
+                                "required": [
+                                    "motivo"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -7876,6 +9386,16 @@
                     "servico.pessoa_saiu_escala"
                 ],
                 "title": "TipoAviso"
+            },
+            "TipoCulto": {
+                "type": "string",
+                "enum": [
+                    "culto",
+                    "reuniao",
+                    "evento",
+                    "especial"
+                ],
+                "title": "TipoCulto"
             },
             "TipoJornada": {
                 "type": "string",

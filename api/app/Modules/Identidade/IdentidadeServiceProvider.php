@@ -11,6 +11,7 @@ use App\Modules\Identidade\Application\EmissaoDeCodigos;
 use App\Modules\Identidade\Application\EventosAutenticacao;
 use App\Modules\Identidade\Application\ExigenciaDeDoisFatores;
 use App\Modules\Identidade\Application\Totp;
+use App\Modules\Identidade\Application\Vinculos\PedidosVinculo;
 use App\Modules\Identidade\Contracts\AcessoDeMembro;
 use App\Modules\Identidade\Contracts\AcessosDaOrganizacao;
 use App\Modules\Identidade\Contracts\CodigosDeIdentidade;
@@ -26,6 +27,7 @@ use App\Modules\Identidade\Infrastructure\ContatosDaContaPostgres;
 use App\Modules\Identidade\Infrastructure\ConvitesPostgres;
 use App\Modules\Identidade\Infrastructure\DoisFatoresPeloPapel;
 use App\Modules\Identidade\Infrastructure\EventosAutenticacaoPostgres;
+use App\Modules\Identidade\Infrastructure\PedidosVinculoPostgres;
 use App\Modules\Identidade\Infrastructure\ProvedorDeContas;
 use App\Modules\Identidade\Infrastructure\ResolvedorOrganizacaoSessao;
 use App\Modules\Identidade\Infrastructure\TotpGoogle2fa;
@@ -67,6 +69,7 @@ class IdentidadeServiceProvider extends ServiceProvider
         $this->app->bind(Totp::class, TotpGoogle2fa::class);
         $this->app->bind(EventosAutenticacao::class, EventosAutenticacaoPostgres::class);
         $this->app->bind(Convites::class, ConvitesPostgres::class);
+        $this->app->bind(PedidosVinculo::class, PedidosVinculoPostgres::class);
         $this->app->bind(ConviteDoProvisionamento::class, ConvidarAdministradorDoProvisionamento::class);
         $this->app->bind(LoginRequest::class, EntrarRequest::class);
         $this->app->singleton(LoginResponse::class, SemConteudo::class);
@@ -75,6 +78,8 @@ class IdentidadeServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->loadMigrationsFrom(__DIR__.'/Infrastructure/Database/Migrations');
+
         Auth::provider('contas', fn (Application $app): ProvedorDeContas => $app->make(ProvedorDeContas::class));
 
         Fortify::authenticateThrough(fn (): array => [AbrirSessao::class]);
