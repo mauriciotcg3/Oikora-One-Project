@@ -1,6 +1,6 @@
 # Módulo: Pessoas
 
-**Última atualização:** 2026-12-15
+**Última atualização:** 2026-12-17
 **Arquivos principais:** `api/app/Modules/Pessoas/**`, `api/app/Shared/Cifra/**`, `api/config/oikora.php`
 
 ## Visão geral
@@ -48,12 +48,13 @@ O módulo Pessoas é dono do cadastro-base de pessoas, contatos e endereços de 
 - **Painel — datas da fé (T-36):** `POST /pessoas/{id}/conversao` (`data`, `canal`), `POST /pessoas/{id}/batismo` (`data`, `batizado_por`), `GET /novos-convertidos` e `GET /aniversarios?periodo=dia|semana|mes`; as listagens devolvem `meta.criterio`.
 - **Comando:** `oikora:chaves:recifrar`, que regrava os campos sensíveis com a chave atual.
 - **Contract `ContatosDaPessoa`** (para Avisos e Identidade): endereço de entrega da ficha, uuid da Pessoa, descadastro por canal e por "SAIR"; `paraConvite` e `nome` para o convite ao painel (T-22).
+- **Contract `ExibicaoDaPessoa`** (para Escalas, OIK-SPEC-0006 T-09): `porUuid` e `de(ids)` devolvem nome, foto por URL assinada e aniversário (`MM-DD`, nunca o ano). O de menor de idade só aparece com a autorização do responsável, que a ficha ainda não guarda: hoje fica sempre oculto.
 - **Contract `PessoasParaVinculo`** (para Identidade, OIK-SPEC-0006 T-05): `sugerir` (recebe os pedidos da página e, numa consulta só, devolve para cada um até 5 Pessoas da igreja dele, fora da lixeira, com nome parecido ou o mesmo e-mail ou telefone), `daIgreja` e `criar` (vínculo `visitante`, com evento de entrada de origem `pedido_vinculo`). Roda como rotina de sistema: quem decide vínculo reconhece a Pessoa sem ver a ficha.
 - **`BuscaDenominacao::resumos(ids)`:** a projeção restrita (uuid, nome, igreja, vínculo) por id, para relacionada, autor e pessoa de transferência — continua a única classe que sai do filtro de alcance.
 
 ## Dependências
 - **Depende de:** `Shared/Cifra`, `Shared/Arquivos` (URL assinada), Contract `ConsultaOrganizacoes` (modo de matrícula e uuid da organização), Contracts `QuemPode` (Autorização), `AcessosDaOrganizacao` (Identidade) e `Avisos` (transferência), contexto de organização de `Shared/Tenancy` e tabelas `organizacoes`, `igrejas` e `acessos` já aprovadas na Spec.
-- **É usado por:** Avisos e Escalas, pelo Contract `ContatosDaPessoa`; Identidade, por `PessoasParaVinculo`; `acessos` recebe a FK composta para a Pessoa da mesma organização.
+- **É usado por:** Avisos e Escalas, pelo Contract `ContatosDaPessoa`; Identidade, por `PessoasParaVinculo`; Escalas, por `ExibicaoDaPessoa`; `acessos` recebe a FK composta para a Pessoa da mesma organização.
 
 ## Decisões arquiteturais relevantes
 | ADR | Como afeta este módulo |
@@ -78,6 +79,7 @@ O módulo Pessoas é dono do cadastro-base de pessoas, contatos e endereços de 
 ## Changelog
 | Data | Mudança | Origem (task/spec/adr) |
 |---|---|---|
+| 2026-12-17 | Contract `ExibicaoDaPessoa`, para as equipes dos ministérios. | OIK-SPEC-0006 T-09 |
 | 2026-12-17 | `PessoasParaVinculo::sugerir` passa a receber os pedidos em lote. | OIK-SPEC-0006 T-05; PERF-002 |
 | 2026-12-15 | Contract `PessoasParaVinculo`, para o pedido de vínculo à igreja. | OIK-SPEC-0006 T-05 |
 | 2026-11-25 | Correção de revisão: paridade entre filtros de lista e exportação, projeção por categoria, casamento na exportação de aniversários e mês-calendário completo nas datas da fé. | OIK-SPEC-0001 T-31, T-36; CA-19, CA-24 |

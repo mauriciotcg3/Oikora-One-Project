@@ -41,6 +41,8 @@ export class ErroHttp extends Error {
 
 /** Comportamentos de sessão que dependem da entrada (painel ou membro). */
 export interface ConfiguracaoSessao {
+  /** Nome da entrada no `X-Cliente` (OIK-ADR-0006 §14). */
+  entrada: 'painel' | 'membro'
   /** Identificador público da organização ativa, vindo do `/me`. */
   organizacaoEsperada: () => string | undefined
   /** 401: limpar o cache e ir ao login com a URL de volta. */
@@ -52,6 +54,7 @@ export interface ConfiguracaoSessao {
 }
 
 const semConfiguracao: ConfiguracaoSessao = {
+  entrada: 'painel',
   organizacaoEsperada: () => undefined,
   aoNaoAutenticado: () => undefined,
   aoElevacaoNecessaria: async () => false,
@@ -99,7 +102,7 @@ export function traceDaResposta(resposta: Response): string | undefined {
 }
 
 /**
- * `fetch` do painel: monta os cabeçalhos a cada tentativa, repete uma vez depois do 419 e depois de
+ * `fetch` das entradas: monta os cabeçalhos a cada tentativa, repete uma vez depois do 419 e depois de
  * elevar, e devolve a resposta final (inclusive de erro) para quem chamou.
  */
 export async function enviarComSessao(entrada: Request): Promise<Response> {
@@ -111,7 +114,7 @@ export async function enviarComSessao(entrada: Request): Promise<Response> {
     const cabecalhos = new Headers(pedido.headers)
     cabecalhos.set('Accept', 'application/json')
     cabecalhos.set('X-Requested-With', 'XMLHttpRequest')
-    cabecalhos.set('X-Cliente', `painel@${VERSAO_BUILD}`)
+    cabecalhos.set('X-Cliente', `${sessao.entrada}@${VERSAO_BUILD}`)
     cabecalhos.set('traceparent', trace.traceparent)
     const xsrf = lerCookie('XSRF-TOKEN')
     if (xsrf) cabecalhos.set('X-XSRF-TOKEN', xsrf)

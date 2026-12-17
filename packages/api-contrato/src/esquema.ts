@@ -71,6 +71,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/contas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cria a conta sem convite, com e-mail ou celular, já deixa a sessão aberta e manda o código para verificar
+         *     o contato. A conta não tem acesso a organização nenhuma: o próximo passo é o pedido de vínculo
+         */
+        post: operations["presentation.cadastro"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/painel/pessoas/duplicidade": {
         parameters: {
             query?: never;
@@ -476,6 +496,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/membro/lideranca/ministerios/{ministerio}/delegacoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["delegacoes.listar"];
+        put?: never;
+        /** Só a membro do ministério ou do pai dele. Repetir devolve a delegação que já existe */
+        post: operations["delegacoes.conceder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/membro/lideranca/ministerios/{ministerio}/delegacoes/{delegacao}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** O delegado perde o acesso no pedido seguinte */
+        delete: operations["delegacoes.retirar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/descadastro": {
         parameters: {
             query?: never;
@@ -706,6 +760,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/membro/lideranca/ministerios/{ministerio}/funcoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ativas e inativas, na ordem do ministério */
+        get: operations["funcoes.listar"];
+        put?: never;
+        /** A função nova entra no fim da ordem. `qtd_padrao` é quantas pessoas cada culto pede (padrão 1) */
+        post: operations["funcoes.criar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/membro/lideranca/ministerios/{ministerio}/funcoes/ordem": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Todas as funções do ministério, na ordem nova */
+        put: operations["funcoes.ordenar"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/membro/lideranca/ministerios/{ministerio}/funcoes/{funcao}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Grava a função inteira. `ativa` false desativa, sem apagar */
+        put: operations["funcoes.alterar"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/painel/igrejas": {
         parameters: {
             query?: never;
@@ -809,7 +915,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Conta, organização ativa, organizações com acesso, capacidades do alcance, elevação e 2FA */
+        /**
+         * Conta, organização ativa, organizações com acesso, capacidades do alcance, liderança de ministério,
+         *     elevação e 2FA
+         */
         get: operations["me.mostrar"];
         put?: never;
         post?: never;
@@ -829,6 +938,108 @@ export interface paths {
         get?: never;
         /** Troca a organização ativa. Só vale organização com acesso ativo da conta (OIK-ADR-0003 §12) */
         put: operations["me.escolherOrganizacao"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/ministerios/{ministerio}/membros": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["membros.listarNoPainel"];
+        put?: never;
+        post: operations["membros.incluirNoPainel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/ministerios/{ministerio}/membros/{membro}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["membros.removerNoPainel"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/membro/lideranca/ministerios/{ministerio}/membros": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Membros por nome, com foto, aniversário (`MM-DD`) e o que cada um sabe */
+        get: operations["membros.listar"];
+        put?: never;
+        /** Inclui a Pessoa, mesmo sem conta ou de outra igreja. Repetir devolve quem já é membro */
+        post: operations["membros.incluir"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/membro/lideranca/ministerios/{ministerio}/membros/{membro}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Quem ocupa cargo do ministério só sai depois de deixar o cargo */
+        delete: operations["membros.remover"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/membro/lideranca/ministerios/{ministerio}/membros/{membro}/habilidades": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Troca tudo o que o membro sabe no ministério. Função que não vier deixa de ser dele */
+        put: operations["membros.habilidades"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/membro/lideranca/ministerios/{ministerio}/membros/{membro}/regras": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Regra de serviço da Pessoa, a mesma em todos os ministérios dela. Lista vazia é "qualquer" */
+        get: operations["membros.regras"];
+        /** Grava a regra inteira: o que não vier deixa de restringir. `dias_semana`: 0 é domingo */
+        put: operations["membros.definirRegras"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1116,6 +1327,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/painel/programacoes-fixas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Programações ativas e inativas, das igrejas em que a pessoa gere a programação */
+        get: operations["programacaoFixa.listar"];
+        put?: never;
+        /** `semanas` vazia é toda semana; senão, as do mês (`1` a `5` e `ultima`). `dia_semana`: 0 é domingo */
+        post: operations["programacaoFixa.criar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/programacoes-fixas/previa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** O que a geração do mês faria, sem gravar. Só `novo` vira culto; os outros seriam pulados */
+        get: operations["programacaoFixa.previa"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/programacoes-fixas/gerar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cria agora os cultos do mês, menos as datas de `desmarcados`. Repetir não duplica */
+        post: operations["programacaoFixa.gerar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/painel/programacoes-fixas/{programacao}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Grava a programação inteira. Vale para as próximas gerações: culto já criado não muda */
+        put: operations["programacaoFixa.alterar"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/painel/rascunhos/{tipo}": {
         parameters: {
             query?: never;
@@ -1336,7 +1616,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Pessoa e organização de quem está na área do membro. Só ids públicos */
+        /** Pessoa (só o id público) e organização de quem está na área do membro, com o nome e a cor do tema */
         get: operations["presentation.sessaoMembro"];
         put?: never;
         post?: never;
@@ -1649,6 +1929,20 @@ export interface components {
          */
         ModoMatricula: "manual" | "automatica";
         /**
+         * NivelDaHabilidade
+         * @description | |
+         *     |---|
+         *     | `apta` <br/>  |
+         *     | `aprendiz` <br/> Ainda aprende a função: só entra como extra, junto de alguém apto (RN-11). |
+         * @enum {string}
+         */
+        NivelDaHabilidade: "apta" | "aprendiz";
+        /**
+         * Periodo
+         * @enum {string}
+         */
+        Periodo: "manha" | "tarde" | "noite";
+        /**
          * Permissao
          * @enum {string}
          */
@@ -1866,6 +2160,63 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                    };
+                };
+            };
+        };
+    };
+    "presentation.cadastro": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    contato: string;
+                    senha: string;
+                    senha_confirmation: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            contato: "celular" | "email";
+                        };
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "ja_autenticado";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "muitas_tentativas";
+                        /** @constant */
+                        message: "Muitas tentativas. Aguarde para tentar de novo.";
                     };
                 };
             };
@@ -2950,6 +3301,94 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "delegacoes.listar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ministerio: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            pessoa: {
+                                uuid: string;
+                                nome: string;
+                            };
+                            concedida_em: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "delegacoes.conceder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ministerio: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    pessoa: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "delegacoes.retirar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ministerio: string;
+                delegacao: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     "avisos.descadastro": {
         parameters: {
             query?: never;
@@ -3796,6 +4235,141 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "funcoes.listar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ministerio: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+        };
+    };
+    "funcoes.criar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ministerio: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    nome: string;
+                    descricao?: string | null;
+                    qtd_padrao?: number;
+                    icone?: string | null;
+                    roteiro?: string | null;
+                    chegada_min?: number | null;
+                    ativa?: boolean;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            nome: string;
+                            descricao: string | null;
+                            qtd_padrao: number;
+                            icone: string | null;
+                            roteiro: string | null;
+                            chegada_min: number | null;
+                            ativa: boolean;
+                        };
+                    } | {
+                        codigo: null;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "funcoes.ordenar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ministerio: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    funcoes: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    } | string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "funcoes.alterar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ministerio: string;
+                funcao: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    nome: string;
+                    descricao?: string | null;
+                    qtd_padrao?: number;
+                    icone?: string | null;
+                    roteiro?: string | null;
+                    chegada_min?: number | null;
+                    ativa?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "igrejas.listar": {
         parameters: {
             query?: never;
@@ -4077,6 +4651,13 @@ export interface operations {
                                     escopo_ids: string[];
                                 }[];
                             };
+                            lideranca: {
+                                ministerios_liderados: string[];
+                                ministerios_que_monta: string[];
+                            } | {
+                                ministerios_liderados: unknown[];
+                                ministerios_que_monta: unknown[];
+                            };
                             elevacao: {
                                 ativa: boolean;
                                 expira_em: unknown;
@@ -4127,6 +4708,319 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         codigo: "organizacao_sem_acesso";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "membros.listarNoPainel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ministerio: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string | {
+                        data: {
+                            uuid: string;
+                            pessoa: {
+                                uuid: string;
+                                nome: string;
+                                foto_url: string | null;
+                                aniversario: string | null;
+                            };
+                            habilidades: unknown[];
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "membros.incluirNoPainel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ministerio: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    pessoa: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "membros.removerNoPainel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ministerio: string;
+                membro: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    "membros.listar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ministerio: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            pessoa: {
+                                uuid: string;
+                                nome: string;
+                                foto_url: string | null;
+                                aniversario: string | null;
+                            };
+                            habilidades: unknown[];
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "membros.incluir": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ministerio: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    pessoa: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "membros.remover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ministerio: string;
+                membro: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    "membros.habilidades": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ministerio: string;
+                membro: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    habilidades: {
+                        /** Format: uuid */
+                        funcao: string;
+                        nivel: components["schemas"]["NivelDaHabilidade"];
+                    }[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "membros.regras": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ministerio: string;
+                membro: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            dias_semana: number[];
+                            periodos: unknown[];
+                            max_mes: number | null;
+                            um_por_dia: boolean;
+                            par: {
+                                uuid: string;
+                                nome: string;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "membro_inexistente";
+                    };
+                };
+            };
+        };
+    };
+    "membros.definirRegras": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ministerio: string;
+                membro: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    dias_semana?: number[];
+                    periodos?: components["schemas"]["Periodo"][];
+                    max_mes?: number | null;
+                    um_por_dia?: boolean;
+                    /** Format: uuid */
+                    par?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            dias_semana: unknown[];
+                            periodos: unknown[];
+                            max_mes: number | null;
+                            um_por_dia: boolean;
+                            par: {
+                                uuid: string;
+                                nome: string;
+                            } | null;
+                        };
+                    } | string;
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "membro_inexistente";
                     };
                 };
             };
@@ -4906,6 +5800,196 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "programacaoFixa.listar": {
+        parameters: {
+            query?: {
+                igreja?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "authz.denied";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "programacaoFixa.criar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    igreja: string;
+                    tipo: components["schemas"]["TipoCulto"];
+                    titulo: string;
+                    dia_semana: number;
+                    inicio: string;
+                    fim?: string | null;
+                    semanas: ("1" | "2" | "3" | "4" | "5" | "ultima")[];
+                    dia_geracao?: number;
+                    ativa?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "programacaoFixa.previa": {
+        parameters: {
+            query: {
+                mes: string;
+                igreja?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "authz.denied";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "programacaoFixa.gerar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    mes: string;
+                    /** Format: uuid */
+                    igreja?: string | null;
+                    desmarcados?: {
+                        /** Format: uuid */
+                        programacao: string;
+                        /** Format: date */
+                        data: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            criados: number;
+                        };
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        codigo: "authz.denied";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "programacaoFixa.alterar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                programacao: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    tipo: components["schemas"]["TipoCulto"];
+                    titulo: string;
+                    dia_semana: number;
+                    inicio: string;
+                    fim?: string | null;
+                    semanas: ("1" | "2" | "3" | "4" | "5" | "ultima")[];
+                    dia_geracao?: number;
+                    ativa?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "rascunhos.ler": {
         parameters: {
             query?: never;
@@ -5559,6 +6643,8 @@ export interface operations {
                             };
                             organizacao: {
                                 id: string;
+                                nome: string;
+                                cor_primaria: string | null;
                             };
                         };
                     };

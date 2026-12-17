@@ -38,17 +38,17 @@ it('mantém o PHPStan no nível 8 e sem baseline', function (): void {
         ->and(file_exists(base_path('phpstan-baseline.neon')))->toBeFalse();
 });
 
-it('limita o JS inicial do painel a 350 KB gzip', function (): void {
-    $arquivo = dirname(base_path()).'/web/.size-limit.json';
+it('limita o JS inicial de cada entrada do front', function (string $entrada, string $limite): void {
+    $arquivo = dirname(base_path()).'/web/.size-limit.js';
     if (! file_exists($arquivo)) {
         // No container da API só `api/` está montado; o CI roda com o repositório inteiro.
-        $this->markTestSkipped('web/.size-limit.json fora do alcance deste ambiente.');
+        $this->markTestSkipped('web/.size-limit.js fora do alcance deste ambiente.');
     }
 
-    $limites = json_decode((string) file_get_contents($arquivo), true, flags: JSON_THROW_ON_ERROR);
-    $painel = collect($limites)->firstWhere('name', 'painel');
-
-    expect($painel)->not->toBeNull()
-        ->and($painel['limit'])->toBe('350 KB')
-        ->and($painel['gzip'] ?? true)->toBeTrue();
-});
+    // Todos os pedaços iniciais da entrada contam, não só o arquivo com o nome dela.
+    expect((string) file_get_contents($arquivo))
+        ->toContain("{ name: '{$entrada}', path: iniciais('{$entrada}'), limit: '{$limite}', gzip: true }");
+})->with([
+    'painel' => ['painel', '350 KB'],
+    'membro' => ['membro', '200 KB'],
+]);

@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 final class SessaoMembroController
 {
     /**
-     * Pessoa e organização de quem está na área do membro. Só ids públicos.
+     * Pessoa (só o id público) e organização de quem está na área do membro, com o nome e a cor do tema.
      */
     public function __invoke(AcessoDeMembro $acesso, ContatosDaPessoa $pessoas, ConsultaOrganizacoes $organizacoes): JsonResponse
     {
@@ -25,7 +25,7 @@ final class SessaoMembroController
 
         return response()->json(['data' => [
             'pessoa' => ['id' => (string) $pessoa],
-            'organizacao' => ['id' => $organizacoes->uuidDe($membro->organizacaoId)],
+            'organizacao' => $organizacoes->identidadeVisual($membro->organizacaoId),
         ]]);
     }
 }

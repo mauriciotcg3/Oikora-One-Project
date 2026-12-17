@@ -1,6 +1,6 @@
 import { getResponse } from 'msw'
 import { setupWorker } from 'msw/browser'
-import { carregarApiSimuladaIdentidade } from '../../features/Identidade'
+import { carregarApiSimuladaIdentidade } from '../features/Identidade'
 
 /** Liga a API simulada (MSW) no navegador; só no `pnpm dev`, enquanto o backend não existe. */
 export async function iniciarApiSimulada(): Promise<void> {

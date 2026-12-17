@@ -57,3 +57,33 @@ it('recusa no banco nome repetido, dois ocupantes e membro repetido', function (
 
     expect($inserir)->toThrow(QueryException::class, $indice);
 })->with(['ministerios_nome_unico', 'ocupacoes_cargo_vigente_unica', 'membros_ministerio_vigente_unico']);
+
+it('isola delegações, funções, habilidades e regras de serviço', function (): void {
+    criarDelegacao($this->orgA, $this->ministerio, $this->pessoa);
+    $funcao = inserirComoDono('funcoes_ministerio', ['organizacao_id' => $this->orgA, 'ministerio_id' => $this->ministerio, 'nome' => 'Som', 'ordem' => 1]);
+    $membro = (int) DB::connection('pgsql_dono')->table('membros_ministerio')->value('id');
+    inserirComoDono('habilidades', ['organizacao_id' => $this->orgA, 'membro_ministerio_id' => $membro, 'funcao_id' => $funcao, 'nivel' => 'apta']);
+    inserirComoDono('regras_servico', ['organizacao_id' => $this->orgA, 'pessoa_id' => $this->pessoa, 'max_mes' => 2]);
+
+    foreach (['delegacoes_escala', 'funcoes_ministerio', 'habilidades', 'regras_servico'] as $tabela) {
+        $contar = fn (int $org): int => noContexto($org, null, fn (): int => DB::table($tabela)->count());
+        expect($contar($this->orgA))->toBe(1)->and($contar($this->orgB))->toBe(0)
+            ->and(noContexto($this->orgB, null, fn (): int => DB::table($tabela)->delete()))->toBe(0);
+    }
+    expect(fn () => criarDelegacao($this->orgB, $this->ministerio, $this->pessoa))->toThrow(QueryException::class, 'foreign key')
+        ->and(fn () => inserirComoDono('habilidades', ['organizacao_id' => $this->orgB, 'membro_ministerio_id' => $membro, 'funcao_id' => $funcao, 'nivel' => 'apta']))->toThrow(QueryException::class, 'foreign key')
+        ->and(fn () => criarDelegacao($this->orgA, $this->ministerio, $this->pessoa))->toThrow(QueryException::class, 'delegacoes_escala_vigente_unica');
+});
+
+it('apagar a ficha de quem concedeu ou do par mantém a delegação e a regra', function (): void {
+    $outra = criarPessoa($this->orgA, $this->igreja);
+    $delegacao = criarDelegacao($this->orgA, $this->ministerio, $this->pessoa);
+    $regra = inserirComoDono('regras_servico', ['organizacao_id' => $this->orgA, 'pessoa_id' => $this->pessoa, 'par_pessoa_id' => $outra]);
+    $dono = DB::connection('pgsql_dono');
+    $dono->table('delegacoes_escala')->where('id', $delegacao)->update(['concedida_por_id' => $outra]);
+
+    $dono->table('pessoas')->where('id', $outra)->delete();
+
+    expect($dono->table('delegacoes_escala')->where('id', $delegacao)->first(['organizacao_id', 'concedida_por_id']))->toEqual((object) ['organizacao_id' => $this->orgA, 'concedida_por_id' => null])
+        ->and($dono->table('regras_servico')->where('id', $regra)->first(['organizacao_id', 'par_pessoa_id']))->toEqual((object) ['organizacao_id' => $this->orgA, 'par_pessoa_id' => null]);
+});

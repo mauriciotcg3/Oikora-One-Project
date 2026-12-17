@@ -19,6 +19,13 @@ interface ConsultaOrganizacoes
     /** Identificador público, para prefixos de arquivo por organização (OIK-ADR-0011 §7). */
     public function uuidDe(int $organizacaoId): string;
 
+    /**
+     * Identificador público, nome e cor primária, para o tema da área do membro (OIK-ADR-0006 §7).
+     *
+     * @return array{id: string, nome: string, cor_primaria: string|null}
+     */
+    public function identidadeVisual(int $organizacaoId): array;
+
     /** Modo de matrícula configurado (`manual` ou `automatica`; RN-05, U-18). */
     public function modoMatricula(int $organizacaoId): string;
 

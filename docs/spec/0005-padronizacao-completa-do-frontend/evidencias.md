@@ -24,7 +24,7 @@ Certificação concluída em 7 de dezembro de 2026 para todas as superfícies ex
 
 ## Superfícies futuras não implementadas
 
-Área web do membro, formulários e páginas públicas e aplicativo das lojas não possuem entrada atual e não contam como telas conformes. O inventário as mantém separadas, e o gate exige que a primeira implementação atualize inventário, contrato e evidência na mesma mudança.
+Formulários e páginas públicas e aplicativo das lojas não possuem entrada atual e não contam como telas conformes. A área web do membro ganhou entrada na OIK-SPEC-0006 T-11, com inventário próprio. O inventário as mantém separadas, e o gate exige que a primeira implementação atualize inventário, contrato e evidência na mesma mudança.
 
 ## Gates finais
 

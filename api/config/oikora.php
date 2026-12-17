@@ -110,6 +110,13 @@ return [
         'pedidos_por_identificador' => (int) env('OIKORA_RECUPERACAO_PEDIDOS_IDENTIFICADOR', 5),
         'pedidos_por_ip' => (int) env('OIKORA_RECUPERACAO_PEDIDOS_IP', 30),
     ],
+
+    // Auto-cadastro (OIK-ADR-0003 §4). O limite por IP é folgado: num culto, muita gente usa o mesmo Wi-Fi.
+    'cadastro' => [
+        'janela_segundos' => (int) env('OIKORA_CADASTRO_JANELA', 900),
+        'pedidos_por_identificador' => (int) env('OIKORA_CADASTRO_PEDIDOS_IDENTIFICADOR', 5),
+        'pedidos_por_ip' => (int) env('OIKORA_CADASTRO_PEDIDOS_IP', 30),
+    ],
     'webhooks' => [
         'meta' => [
             'app_secret' => env('META_APP_SECRET'),

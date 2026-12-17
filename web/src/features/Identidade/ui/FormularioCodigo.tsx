@@ -44,16 +44,21 @@ export type RespostaAcao = string | null
 
 interface Props {
   desafio: DesafioDoisFatores
+  /** Sem `titulo`, é a segunda etapa do login. */
+  titulo?: string
   aoConfirmar: (codigo: string) => Promise<RespostaAcao>
   confirmando: boolean
   aoReenviar: () => Promise<RespostaAcao>
-  aoTrocarCanal: () => Promise<RespostaAcao>
-  aoUsarRecuperacao: () => void
-  aoVoltar: () => void
+  // Ações que só existem no login com segundo fator.
+  aoTrocarCanal?: () => Promise<RespostaAcao>
+  aoUsarRecuperacao?: () => void
+  aoVoltar?: () => void
+  /** Deixa a confirmação para outra hora. */
+  aoAdiar?: () => void
 }
 
 export function FormularioCodigo(props: Props): ReactNode {
-  const { desafio, aoConfirmar, confirmando, aoReenviar, aoTrocarCanal, aoUsarRecuperacao, aoVoltar } = props
+  const { desafio, aoConfirmar, confirmando, aoReenviar, aoTrocarCanal, aoUsarRecuperacao, aoVoltar, aoAdiar } = props
   const { t } = useTranslation('identidade')
   const [digitos, setDigitos] = useState<string[]>(vazio)
   const [dica, setDica] = useState<{ texto: string; erro: boolean } | null>(null)
@@ -153,8 +158,8 @@ export function FormularioCodigo(props: Props): ReactNode {
 
   return (
     <Tela rotuloId="titulo-codigo">
-      <Voltar rotulo={t('voltar')} aoClicar={aoVoltar} />
-      <Cabecalho id="titulo-codigo" titulo={t('codigo.titulo')}>
+      {aoVoltar ? <Voltar rotulo={t('voltar')} aoClicar={aoVoltar} /> : null}
+      <Cabecalho id="titulo-codigo" titulo={props.titulo ?? t('codigo.titulo')}>
         {porMensagem ? destino : t('codigo.autenticador')}
       </Cabecalho>
       <Box
@@ -213,14 +218,23 @@ export function FormularioCodigo(props: Props): ReactNode {
             >
               {contando ? t('codigo.reenviarEm', { segundos: String(segundos).padStart(2, '0') }) : t('codigo.reenviar')}
             </Link>
-            <Link component="button" type="button" onClick={() => void reenviarPor(aoTrocarCanal, t('codigo.canalTrocado'))} sx={{ py: 0.5 }}>
-              {desafio.canal === 'email' ? t('codigo.receberWhatsapp') : t('codigo.receberEmail')}
-            </Link>
+            {aoTrocarCanal ? (
+              <Link component="button" type="button" onClick={() => void reenviarPor(aoTrocarCanal, t('codigo.canalTrocado'))} sx={{ py: 0.5 }}>
+                {desafio.canal === 'email' ? t('codigo.receberWhatsapp') : t('codigo.receberEmail')}
+              </Link>
+            ) : null}
           </>
         ) : null}
-        <Link component="button" type="button" onClick={aoUsarRecuperacao} sx={{ py: 0.5 }}>
-          {t('codigo.usarRecuperacao')}
-        </Link>
+        {aoUsarRecuperacao ? (
+          <Link component="button" type="button" onClick={aoUsarRecuperacao} sx={{ py: 0.5 }}>
+            {t('codigo.usarRecuperacao')}
+          </Link>
+        ) : null}
+        {aoAdiar ? (
+          <Link component="button" type="button" onClick={aoAdiar} sx={{ py: 0.5 }}>
+            {t('codigo.adiar')}
+          </Link>
+        ) : null}
       </Box>
     </Tela>
   )

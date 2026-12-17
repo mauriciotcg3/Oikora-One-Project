@@ -33,3 +33,22 @@ it('não grava bloqueio geral em outra organização', function (): void {
         'uuid' => (string) Str::uuid(), 'organizacao_id' => $this->orgB, 'igreja_id' => null, ...$this->linhas['dias_bloqueados'],
     ]));
 })->throws(QueryException::class, 'row-level security');
+
+it('isola a programação fixa e o que ela gerou', function (): void {
+    $programacao = fn (int $org, int $igreja): int => inserirComoDono('programacoes_fixas', [
+        'organizacao_id' => $org, 'igreja_id' => $igreja, 'titulo' => 'Culto', 'tipo' => 'culto',
+        'dia_semana' => 0, 'inicio' => '18:00', 'recorrencia' => 'semanal',
+    ]);
+    $geracao = fn (int $org, int $id): int => inserirComoDono('programacao_geracoes', [
+        'organizacao_id' => $org, 'programacao_id' => $id, 'mes' => '2027-03-01', 'executada_em' => now(),
+    ]);
+    $deA = $programacao($this->orgA, criarIgreja($this->orgA));
+    $geradaDeA = $geracao($this->orgA, $deA);
+    $ids = fn (int $org, string $tabela): array => noContexto($org, null, fn (): array => DB::table($tabela)->pluck('id')->all());
+
+    expect($ids($this->orgA, 'programacoes_fixas'))->toBe([$deA])
+        ->and($ids($this->orgA, 'programacao_geracoes'))->toBe([$geradaDeA])
+        ->and($ids($this->orgB, 'programacoes_fixas'))->toBe([])
+        ->and($ids($this->orgB, 'programacao_geracoes'))->toBe([])
+        ->and(fn () => $programacao($this->orgA, $this->igrejaDeB))->toThrow(QueryException::class, 'foreign key');
+});

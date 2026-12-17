@@ -21,7 +21,6 @@ return new class extends Migration
             $tabela->time('inicio');
             $tabela->time('fim')->nullable();
             $tabela->string('recado', 500)->nullable();
-            // Sem FK por enquanto: `programacoes_fixas` nasce na T-08, que adiciona a FK composta.
             $tabela->bigInteger('programacao_id')->nullable();
             $tabela->timestampTz('cancelado_em')->nullable();
             $tabela->timestampsTz();

@@ -132,6 +132,7 @@ services:
       - ./web/src:/app/web/src
       - ./web/public:/app/web/public
       - ./web/painel.html:/app/web/painel.html
+      - ./web/membro.html:/app/web/membro.html
       - ./web/vite.config.ts:/app/web/vite.config.ts
     depends_on:
       - caddy

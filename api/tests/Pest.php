@@ -411,3 +411,35 @@ function criarMembroDoMinisterio(int $organizacaoId, int $ministerioId, int $pes
 {
     return inserirComoDono('membros_ministerio', ['organizacao_id' => $organizacaoId, 'ministerio_id' => $ministerioId, 'pessoa_id' => $pessoaId, 'desde' => now()]);
 }
+
+/** Delegação vigente de "criar escala". Não torna a Pessoa membro do ministério. */
+function criarDelegacao(int $organizacaoId, int $ministerioId, int $pessoaId): int
+{
+    return inserirComoDono('delegacoes_escala', ['organizacao_id' => $organizacaoId, 'ministerio_id' => $ministerioId, 'pessoa_id' => $pessoaId, 'concedida_em' => now()]);
+}
+
+/**
+ * Pessoa com conta e acesso ativo, para entrar na área do membro com `entrarComoMembro`.
+ *
+ * @return array{pessoa: int, uuid: string, conta: int, acesso: int, email: string}
+ */
+function criarMembroComConta(int $organizacaoId, int $igrejaId, string $nome): array
+{
+    $pessoa = criarPessoa($organizacaoId, $igrejaId, ['nome' => $nome]);
+    $email = Str::slug($nome)."{$pessoa}@exemplo.test";
+    $conta = criarContaVerificada(['email' => $email, 'celular' => '+55118'.str_pad((string) $pessoa, 8, '0', STR_PAD_LEFT)]);
+
+    return ['pessoa' => $pessoa, 'uuid' => uuidDe('pessoas', $pessoa), 'conta' => $conta, 'acesso' => criarAcesso($organizacaoId, $conta, $pessoa), 'email' => $email];
+}
+
+/** @param  array{email: string}  $membro */
+function entrarComoMembro(array $membro): void
+{
+    novoNavegador();
+    comSessao(cookieDaSessao(entrarCom($membro['email'])->assertNoContent()));
+}
+
+function rotaDaLideranca(int $ministerioId, string $caminho = ''): string
+{
+    return '/api/v1/membro/lideranca/ministerios/'.uuidDe('ministerios', $ministerioId).$caminho;
+}

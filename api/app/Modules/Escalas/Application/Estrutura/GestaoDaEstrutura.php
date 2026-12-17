@@ -12,8 +12,8 @@ use App\Modules\Escalas\Application\Resultado;
 use Illuminate\Support\Facades\Log;
 
 /**
- * O que a secretaria alcança com `ministerios.gerir`: 403 sem a permissão em nenhuma igreja; 404 para
- * ministério ou cargo de igreja fora do alcance.
+ * O que a secretaria alcança com `ministerios.gerir` ou, nos membros, `ministerios.membros.gerir`: 403 sem a
+ * permissão em nenhuma igreja; 404 para ministério ou cargo de igreja fora do alcance.
  */
 final readonly class GestaoDaEstrutura
 {
@@ -30,16 +30,16 @@ final readonly class GestaoDaEstrutura
     }
 
     /** @return list<int>|Resultado */
-    public function igrejas(): array|Resultado
+    public function igrejas(Permissao $permissao = Permissao::MinisteriosGerir): array|Resultado
     {
-        $igrejas = $this->alcance->igrejasCom(Permissao::MinisteriosGerir);
+        $igrejas = $this->alcance->igrejasCom($permissao);
 
-        return $igrejas === [] ? $this->negar() : $igrejas;
+        return $igrejas === [] ? $this->negar($permissao) : $igrejas;
     }
 
-    public function ministerio(string $uuid): Ministerio|Resultado
+    public function ministerio(string $uuid, Permissao $permissao = Permissao::MinisteriosGerir): Ministerio|Resultado
     {
-        $igrejas = $this->igrejas();
+        $igrejas = $this->igrejas($permissao);
         if ($igrejas instanceof Resultado) {
             return $igrejas;
         }
@@ -65,9 +65,9 @@ final readonly class GestaoDaEstrutura
             : Resultado::falha(404, 'cargo_inexistente');
     }
 
-    private function negar(): Resultado
+    private function negar(Permissao $permissao = Permissao::MinisteriosGerir): Resultado
     {
-        Log::info('authz.denied', ['permissao' => Permissao::MinisteriosGerir->value]);
+        Log::info('authz.denied', ['permissao' => $permissao->value]);
 
         return Resultado::falha(403, 'authz.denied');
     }
