@@ -37,6 +37,16 @@ it('responde a Pessoa e a organização ativa de quem tem acesso ativo', functio
         ->assertJsonPath('data.organizacao.id', uuidDe('organizacoes', $this->org));
 });
 
+it('entrega o nome e a cor da organização para o tema da área do membro', function (?string $cor): void {
+    ligarComoMembro($this->conta, $this->org);
+    DB::connection('pgsql_dono')->table('organizacoes')->where('id', $this->org)->update(['cor_primaria' => $cor]);
+    logarNaConta();
+
+    $this->getJson(ROTA_MEMBRO)->assertOk()
+        ->assertJsonPath('data.organizacao.nome', 'Igreja Central')
+        ->assertJsonPath('data.organizacao.cor_primaria', $cor);
+})->with(['com cor' => ['#0B5A8A'], 'sem cor' => [null]]);
+
 it('não exige elevação nem papel, e o painel continua exigindo', function (): void {
     ligarComoMembro($this->conta, $this->org);
     logarNaConta();

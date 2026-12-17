@@ -4,6 +4,7 @@ namespace App\Modules\Identidade\Domain;
 
 use libphonenumber\NumberParseException;
 use libphonenumber\PhoneNumberFormat;
+use libphonenumber\PhoneNumberType;
 use libphonenumber\PhoneNumberUtil;
 
 /** E-mail ou celular da conta, na forma guardada no banco (OIK-ADR-0003 §1). */
@@ -17,6 +18,31 @@ final class Identificador
         $texto = trim($valor);
 
         return str_contains($texto, '@') ? mb_strtolower($texto) : self::celularE164($texto);
+    }
+
+    /**
+     * O que o identificador já normalizado é. Só celular recebe código por WhatsApp: telefone fixo não serve.
+     *
+     * @return 'email'|'celular'|null
+     */
+    public static function tipo(string $normalizado): ?string
+    {
+        if (str_contains($normalizado, '@')) {
+            return filter_var($normalizado, FILTER_VALIDATE_EMAIL) === false ? null : 'email';
+        }
+
+        $telefones = PhoneNumberUtil::getInstance();
+
+        try {
+            $numero = $telefones->parse($normalizado, self::PAIS_PADRAO);
+        } catch (NumberParseException) {
+            return null;
+        }
+
+        return $telefones->isValidNumber($numero)
+            && in_array($telefones->getNumberType($numero), [PhoneNumberType::MOBILE, PhoneNumberType::FIXED_LINE_OR_MOBILE], true)
+                ? 'celular'
+                : null;
     }
 
     private static function celularE164(string $texto): string

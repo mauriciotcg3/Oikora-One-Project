@@ -323,6 +323,122 @@
                 }
             }
         },
+        "/auth/contas": {
+            "post": {
+                "operationId": "presentation.cadastro",
+                "summary": "Cria a conta sem convite, com e-mail ou celular, j\u00e1 deixa a sess\u00e3o aberta e manda o c\u00f3digo para verificar\no contato. A conta n\u00e3o tem acesso a organiza\u00e7\u00e3o nenhuma: o pr\u00f3ximo passo \u00e9 o pedido de v\u00ednculo",
+                "tags": [
+                    "Cadastro"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "contato": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "senha": {
+                                        "type": "string",
+                                        "maxLength": 1024
+                                    },
+                                    "senha_confirmation": {
+                                        "type": "string",
+                                        "maxLength": 1024
+                                    }
+                                },
+                                "required": [
+                                    "contato",
+                                    "senha",
+                                    "senha_confirmation"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "contato": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "celular",
+                                                        "email"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "contato"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "codigo": {
+                                            "type": "string",
+                                            "const": "muitas_tentativas"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Muitas tentativas. Aguarde para tentar de novo."
+                                        }
+                                    },
+                                    "required": [
+                                        "codigo",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "codigo": {
+                                            "type": "string",
+                                            "const": "ja_autenticado"
+                                        }
+                                    },
+                                    "required": [
+                                        "codigo"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/painel/pessoas/duplicidade": {
             "get": {
                 "operationId": "cadastroRapido.duplicidade",
@@ -2407,6 +2523,168 @@
                 }
             }
         },
+        "/membro/lideranca/ministerios/{ministerio}/delegacoes": {
+            "get": {
+                "operationId": "delegacoes.listar",
+                "tags": [
+                    "Delegacoes"
+                ],
+                "parameters": [
+                    {
+                        "name": "ministerio",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "uuid": {
+                                                        "type": "string"
+                                                    },
+                                                    "pessoa": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "uuid": {
+                                                                "type": "string"
+                                                            },
+                                                            "nome": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "uuid",
+                                                            "nome"
+                                                        ]
+                                                    },
+                                                    "concedida_em": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "uuid",
+                                                    "pessoa",
+                                                    "concedida_em"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "delegacoes.conceder",
+                "summary": "S\u00f3 a membro do minist\u00e9rio ou do pai dele. Repetir devolve a delega\u00e7\u00e3o que j\u00e1 existe",
+                "tags": [
+                    "Delegacoes"
+                ],
+                "parameters": [
+                    {
+                        "name": "ministerio",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "pessoa": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    }
+                                },
+                                "required": [
+                                    "pessoa"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/membro/lideranca/ministerios/{ministerio}/delegacoes/{delegacao}": {
+            "delete": {
+                "operationId": "delegacoes.retirar",
+                "summary": "O delegado perde o acesso no pedido seguinte",
+                "tags": [
+                    "Delegacoes"
+                ],
+                "parameters": [
+                    {
+                        "name": "ministerio",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "delegacao",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/descadastro": {
             "post": {
                 "operationId": "avisos.descadastro",
@@ -4296,6 +4574,381 @@
                 }
             }
         },
+        "/membro/lideranca/ministerios/{ministerio}/funcoes": {
+            "get": {
+                "operationId": "funcoes.listar",
+                "summary": "Ativas e inativas, na ordem do minist\u00e9rio",
+                "tags": [
+                    "Funcoes"
+                ],
+                "parameters": [
+                    {
+                        "name": "ministerio",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "funcoes.criar",
+                "summary": "A fun\u00e7\u00e3o nova entra no fim da ordem. `qtd_padrao` \u00e9 quantas pessoas cada culto pede (padr\u00e3o 1)",
+                "tags": [
+                    "Funcoes"
+                ],
+                "parameters": [
+                    {
+                        "name": "ministerio",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "nome": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 80
+                                    },
+                                    "descricao": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 500
+                                    },
+                                    "qtd_padrao": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 99
+                                    },
+                                    "icone": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "pattern": "^[a-z0-9_-]+$",
+                                        "maxLength": 40
+                                    },
+                                    "roteiro": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 5000
+                                    },
+                                    "chegada_min": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 600
+                                    },
+                                    "ativa": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "nome"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "uuid": {
+                                                            "type": "string"
+                                                        },
+                                                        "nome": {
+                                                            "type": "string"
+                                                        },
+                                                        "descricao": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "qtd_padrao": {
+                                                            "type": "integer"
+                                                        },
+                                                        "icone": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "roteiro": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "chegada_min": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "ativa": {
+                                                            "type": "boolean"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "uuid",
+                                                        "nome",
+                                                        "descricao",
+                                                        "qtd_padrao",
+                                                        "icone",
+                                                        "roteiro",
+                                                        "chegada_min",
+                                                        "ativa"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "codigo": {
+                                                    "type": "null"
+                                                }
+                                            },
+                                            "required": [
+                                                "codigo"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/membro/lideranca/ministerios/{ministerio}/funcoes/ordem": {
+            "put": {
+                "operationId": "funcoes.ordenar",
+                "summary": "Todas as fun\u00e7\u00f5es do minist\u00e9rio, na ordem nova",
+                "tags": [
+                    "Funcoes"
+                ],
+                "parameters": [
+                    {
+                        "name": "ministerio",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "funcoes": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "format": "uuid"
+                                        },
+                                        "minItems": 1,
+                                        "uniqueItems": true
+                                    }
+                                },
+                                "required": [
+                                    "funcoes"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        },
+                                        {
+                                            "type": "string"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/membro/lideranca/ministerios/{ministerio}/funcoes/{funcao}": {
+            "put": {
+                "operationId": "funcoes.alterar",
+                "summary": "Grava a fun\u00e7\u00e3o inteira. `ativa` false desativa, sem apagar",
+                "tags": [
+                    "Funcoes"
+                ],
+                "parameters": [
+                    {
+                        "name": "ministerio",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "funcao",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "nome": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 80
+                                    },
+                                    "descricao": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 500
+                                    },
+                                    "qtd_padrao": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 99
+                                    },
+                                    "icone": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "pattern": "^[a-z0-9_-]+$",
+                                        "maxLength": 40
+                                    },
+                                    "roteiro": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 5000
+                                    },
+                                    "chegada_min": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 600
+                                    },
+                                    "ativa": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "nome"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/painel/igrejas": {
             "get": {
                 "operationId": "igrejas.listar",
@@ -4752,7 +5405,7 @@
         "/me": {
             "get": {
                 "operationId": "me.mostrar",
-                "summary": "Conta, organiza\u00e7\u00e3o ativa, organiza\u00e7\u00f5es com acesso, capacidades do alcance, eleva\u00e7\u00e3o e 2FA",
+                "summary": "Conta, organiza\u00e7\u00e3o ativa, organiza\u00e7\u00f5es com acesso, capacidades do alcance, lideran\u00e7a de minist\u00e9rio,\neleva\u00e7\u00e3o e 2FA",
                 "tags": [
                     "Me"
                 ],
@@ -4838,6 +5491,52 @@
                                                         "capacidades"
                                                     ]
                                                 },
+                                                "lideranca": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "ministerios_liderados": {
+                                                                    "type": "array",
+                                                                    "items": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "minItems": 0,
+                                                                    "maxItems": 0
+                                                                },
+                                                                "ministerios_que_monta": {
+                                                                    "type": "array",
+                                                                    "items": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "minItems": 0,
+                                                                    "maxItems": 0
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "ministerios_liderados",
+                                                                "ministerios_que_monta"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "ministerios_liderados": {
+                                                                    "type": "array",
+                                                                    "items": {}
+                                                                },
+                                                                "ministerios_que_monta": {
+                                                                    "type": "array",
+                                                                    "items": {}
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "ministerios_liderados",
+                                                                "ministerios_que_monta"
+                                                            ]
+                                                        }
+                                                    ]
+                                                },
                                                 "elevacao": {
                                                     "anyOf": [
                                                         {
@@ -4894,6 +5593,7 @@
                                                 "organizacao_ativa",
                                                 "organizacoes",
                                                 "autorizacao",
+                                                "lideranca",
                                                 "elevacao",
                                                 "dois_fatores"
                                             ]
@@ -4966,6 +5666,716 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/painel/ministerios/{ministerio}/membros": {
+            "get": {
+                "operationId": "membros.listarNoPainel",
+                "tags": [
+                    "Membros"
+                ],
+                "parameters": [
+                    {
+                        "name": "ministerio",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "uuid": {
+                                                                "type": "string"
+                                                            },
+                                                            "pessoa": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "uuid": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "nome": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "foto_url": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "aniversario": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "uuid",
+                                                                    "nome",
+                                                                    "foto_url",
+                                                                    "aniversario"
+                                                                ]
+                                                            },
+                                                            "habilidades": {
+                                                                "type": "array",
+                                                                "items": {}
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "uuid",
+                                                            "pessoa",
+                                                            "habilidades"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "membros.incluirNoPainel",
+                "tags": [
+                    "Membros"
+                ],
+                "parameters": [
+                    {
+                        "name": "ministerio",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "pessoa": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    }
+                                },
+                                "required": [
+                                    "pessoa"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/painel/ministerios/{ministerio}/membros/{membro}": {
+            "delete": {
+                "operationId": "membros.removerNoPainel",
+                "tags": [
+                    "Membros"
+                ],
+                "parameters": [
+                    {
+                        "name": "ministerio",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "membro",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "204": {
+                        "description": "No content"
+                    }
+                }
+            }
+        },
+        "/membro/lideranca/ministerios/{ministerio}/membros": {
+            "get": {
+                "operationId": "membros.listar",
+                "summary": "Membros por nome, com foto, anivers\u00e1rio (`MM-DD`) e o que cada um sabe",
+                "tags": [
+                    "Membros"
+                ],
+                "parameters": [
+                    {
+                        "name": "ministerio",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "uuid": {
+                                                        "type": "string"
+                                                    },
+                                                    "pessoa": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "uuid": {
+                                                                "type": "string"
+                                                            },
+                                                            "nome": {
+                                                                "type": "string"
+                                                            },
+                                                            "foto_url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "aniversario": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "uuid",
+                                                            "nome",
+                                                            "foto_url",
+                                                            "aniversario"
+                                                        ]
+                                                    },
+                                                    "habilidades": {
+                                                        "type": "array",
+                                                        "items": {}
+                                                    }
+                                                },
+                                                "required": [
+                                                    "uuid",
+                                                    "pessoa",
+                                                    "habilidades"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "membros.incluir",
+                "summary": "Inclui a Pessoa, mesmo sem conta ou de outra igreja. Repetir devolve quem j\u00e1 \u00e9 membro",
+                "tags": [
+                    "Membros"
+                ],
+                "parameters": [
+                    {
+                        "name": "ministerio",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "pessoa": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    }
+                                },
+                                "required": [
+                                    "pessoa"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/membro/lideranca/ministerios/{ministerio}/membros/{membro}": {
+            "delete": {
+                "operationId": "membros.remover",
+                "summary": "Quem ocupa cargo do minist\u00e9rio s\u00f3 sai depois de deixar o cargo",
+                "tags": [
+                    "Membros"
+                ],
+                "parameters": [
+                    {
+                        "name": "ministerio",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "membro",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/membro/lideranca/ministerios/{ministerio}/membros/{membro}/habilidades": {
+            "put": {
+                "operationId": "membros.habilidades",
+                "summary": "Troca tudo o que o membro sabe no minist\u00e9rio. Fun\u00e7\u00e3o que n\u00e3o vier deixa de ser dele",
+                "tags": [
+                    "Membros"
+                ],
+                "parameters": [
+                    {
+                        "name": "ministerio",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "membro",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "habilidades": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "funcao": {
+                                                    "type": "string",
+                                                    "format": "uuid"
+                                                },
+                                                "nivel": {
+                                                    "$ref": "#/components/schemas/NivelDaHabilidade"
+                                                }
+                                            },
+                                            "required": [
+                                                "funcao",
+                                                "nivel"
+                                            ]
+                                        },
+                                        "uniqueItems": true
+                                    }
+                                },
+                                "required": [
+                                    "habilidades"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/membro/lideranca/ministerios/{ministerio}/membros/{membro}/regras": {
+            "get": {
+                "operationId": "membros.regras",
+                "summary": "Regra de servi\u00e7o da Pessoa, a mesma em todos os minist\u00e9rios dela. Lista vazia \u00e9 \"qualquer\"",
+                "tags": [
+                    "Membros"
+                ],
+                "parameters": [
+                    {
+                        "name": "ministerio",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "membro",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "404": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "codigo": {
+                                            "type": "string",
+                                            "const": "membro_inexistente"
+                                        }
+                                    },
+                                    "required": [
+                                        "codigo"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "dias_semana": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "periodos": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "max_mes": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "um_por_dia": {
+                                                    "type": "boolean"
+                                                },
+                                                "par": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "uuid": {
+                                                            "type": "string"
+                                                        },
+                                                        "nome": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "uuid",
+                                                        "nome"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "dias_semana",
+                                                "periodos",
+                                                "max_mes",
+                                                "um_por_dia",
+                                                "par"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "operationId": "membros.definirRegras",
+                "summary": "Grava a regra inteira: o que n\u00e3o vier deixa de restringir. `dias_semana`: 0 \u00e9 domingo",
+                "tags": [
+                    "Membros"
+                ],
+                "parameters": [
+                    {
+                        "name": "ministerio",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "membro",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "dias_semana": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 6
+                                        }
+                                    },
+                                    "periodos": {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/Periodo"
+                                        }
+                                    },
+                                    "max_mes": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 1,
+                                        "maximum": 31
+                                    },
+                                    "um_por_dia": {
+                                        "type": "boolean"
+                                    },
+                                    "par": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "uuid"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "dias_semana": {
+                                                            "type": "array",
+                                                            "items": {}
+                                                        },
+                                                        "periodos": {
+                                                            "type": "array",
+                                                            "items": {}
+                                                        },
+                                                        "max_mes": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "um_por_dia": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "par": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "uuid": {
+                                                                    "type": "string"
+                                                                },
+                                                                "nome": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "uuid",
+                                                                "nome"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "dias_semana",
+                                                        "periodos",
+                                                        "max_mes",
+                                                        "um_por_dia",
+                                                        "par"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        },
+                                        {
+                                            "type": "string"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "codigo": {
+                                            "type": "string",
+                                            "const": "membro_inexistente"
+                                        }
+                                    },
+                                    "required": [
+                                        "codigo"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -6406,6 +7816,438 @@
                 }
             }
         },
+        "/painel/programacoes-fixas": {
+            "get": {
+                "operationId": "programacaoFixa.listar",
+                "summary": "Programa\u00e7\u00f5es ativas e inativas, das igrejas em que a pessoa gere a programa\u00e7\u00e3o",
+                "tags": [
+                    "ProgramacaoFixa"
+                ],
+                "parameters": [
+                    {
+                        "name": "igreja",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "403": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "codigo": {
+                                            "type": "string",
+                                            "const": "authz.denied"
+                                        }
+                                    },
+                                    "required": [
+                                        "codigo"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "programacaoFixa.criar",
+                "summary": "`semanas` vazia \u00e9 toda semana; sen\u00e3o, as do m\u00eas (`1` a `5` e `ultima`). `dia_semana`: 0 \u00e9 domingo",
+                "tags": [
+                    "ProgramacaoFixa"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "igreja": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    },
+                                    "tipo": {
+                                        "$ref": "#/components/schemas/TipoCulto"
+                                    },
+                                    "titulo": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 120
+                                    },
+                                    "dia_semana": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 6
+                                    },
+                                    "inicio": {
+                                        "type": "string"
+                                    },
+                                    "fim": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "semanas": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "enum": [
+                                                "1",
+                                                "2",
+                                                "3",
+                                                "4",
+                                                "5",
+                                                "ultima"
+                                            ]
+                                        },
+                                        "uniqueItems": true
+                                    },
+                                    "dia_geracao": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 28
+                                    },
+                                    "ativa": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "igreja",
+                                    "tipo",
+                                    "titulo",
+                                    "dia_semana",
+                                    "inicio",
+                                    "semanas"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/painel/programacoes-fixas/previa": {
+            "get": {
+                "operationId": "programacaoFixa.previa",
+                "summary": "O que a gera\u00e7\u00e3o do m\u00eas faria, sem gravar. S\u00f3 `novo` vira culto; os outros seriam pulados",
+                "tags": [
+                    "ProgramacaoFixa"
+                ],
+                "parameters": [
+                    {
+                        "name": "mes",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "igreja",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "codigo": {
+                                            "type": "string",
+                                            "const": "authz.denied"
+                                        }
+                                    },
+                                    "required": [
+                                        "codigo"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/painel/programacoes-fixas/gerar": {
+            "post": {
+                "operationId": "programacaoFixa.gerar",
+                "summary": "Cria agora os cultos do m\u00eas, menos as datas de `desmarcados`. Repetir n\u00e3o duplica",
+                "tags": [
+                    "ProgramacaoFixa"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "mes": {
+                                        "type": "string"
+                                    },
+                                    "igreja": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "uuid"
+                                    },
+                                    "desmarcados": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "programacao": {
+                                                    "type": "string",
+                                                    "format": "uuid"
+                                                },
+                                                "data": {
+                                                    "type": "string",
+                                                    "format": "date"
+                                                }
+                                            },
+                                            "required": [
+                                                "programacao",
+                                                "data"
+                                            ]
+                                        },
+                                        "maxItems": 500
+                                    }
+                                },
+                                "required": [
+                                    "mes"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "criados": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "criados"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "codigo": {
+                                            "type": "string",
+                                            "const": "authz.denied"
+                                        }
+                                    },
+                                    "required": [
+                                        "codigo"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/painel/programacoes-fixas/{programacao}": {
+            "put": {
+                "operationId": "programacaoFixa.alterar",
+                "summary": "Grava a programa\u00e7\u00e3o inteira. Vale para as pr\u00f3ximas gera\u00e7\u00f5es: culto j\u00e1 criado n\u00e3o muda",
+                "tags": [
+                    "ProgramacaoFixa"
+                ],
+                "parameters": [
+                    {
+                        "name": "programacao",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "tipo": {
+                                        "$ref": "#/components/schemas/TipoCulto"
+                                    },
+                                    "titulo": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 120
+                                    },
+                                    "dia_semana": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 6
+                                    },
+                                    "inicio": {
+                                        "type": "string"
+                                    },
+                                    "fim": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "semanas": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "enum": [
+                                                "1",
+                                                "2",
+                                                "3",
+                                                "4",
+                                                "5",
+                                                "ultima"
+                                            ]
+                                        },
+                                        "uniqueItems": true
+                                    },
+                                    "dia_geracao": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 28
+                                    },
+                                    "ativa": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "tipo",
+                                    "titulo",
+                                    "dia_semana",
+                                    "inicio",
+                                    "semanas"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/painel/rascunhos/{tipo}": {
             "get": {
                 "operationId": "rascunhos.ler",
@@ -7606,7 +9448,7 @@
         "/membro/sessao": {
             "get": {
                 "operationId": "presentation.sessaoMembro",
-                "summary": "Pessoa e organiza\u00e7\u00e3o de quem est\u00e1 na \u00e1rea do membro. S\u00f3 ids p\u00fablicos",
+                "summary": "Pessoa (s\u00f3 o id p\u00fablico) e organiza\u00e7\u00e3o de quem est\u00e1 na \u00e1rea do membro, com o nome e a cor do tema",
                 "tags": [
                     "SessaoMembro"
                 ],
@@ -7637,10 +9479,21 @@
                                                     "properties": {
                                                         "id": {
                                                             "type": "string"
+                                                        },
+                                                        "nome": {
+                                                            "type": "string"
+                                                        },
+                                                        "cor_primaria": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
-                                                        "id"
+                                                        "id",
+                                                        "nome",
+                                                        "cor_primaria"
                                                     ]
                                                 }
                                             },
@@ -9313,6 +11166,24 @@
                     "automatica"
                 ],
                 "title": "ModoMatricula"
+            },
+            "NivelDaHabilidade": {
+                "type": "string",
+                "description": "| |\n|---|\n| `apta` <br/>  |\n| `aprendiz` <br/> Ainda aprende a fun\u00e7\u00e3o: s\u00f3 entra como extra, junto de algu\u00e9m apto (RN-11). |",
+                "enum": [
+                    "apta",
+                    "aprendiz"
+                ],
+                "title": "NivelDaHabilidade"
+            },
+            "Periodo": {
+                "type": "string",
+                "enum": [
+                    "manha",
+                    "tarde",
+                    "noite"
+                ],
+                "title": "Periodo"
             },
             "Permissao": {
                 "type": "string",

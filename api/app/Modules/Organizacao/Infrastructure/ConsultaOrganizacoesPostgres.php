@@ -53,6 +53,18 @@ final class ConsultaOrganizacoesPostgres implements ConsultaOrganizacoes, Organi
         return (string) Organizacao::query()->whereKey($organizacaoId)->value('uuid');
     }
 
+    public function identidadeVisual(int $organizacaoId): array
+    {
+        $organizacao = Organizacao::query()->whereKey($organizacaoId)->firstOrFail(['uuid', 'nome', 'cor_primaria']);
+        $cor = $organizacao->getAttribute('cor_primaria');
+
+        return [
+            'id' => (string) $organizacao->getAttribute('uuid'),
+            'nome' => (string) $organizacao->getAttribute('nome'),
+            'cor_primaria' => is_string($cor) ? $cor : null,
+        ];
+    }
+
     public function modoMatricula(int $organizacaoId): string
     {
         $modo = Organizacao::query()->whereKey($organizacaoId)->toBase()->value('modo_matricula');
