@@ -22,6 +22,55 @@ jobs:
       contents: read
       pull-requests: read
     steps:
+      - name: Emitir token do GitHub App de automação
+        id: app-token
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2
+        with:
+          app-id: ${{ vars.OIKORA_AUTOMATION_APP_ID }}
+          private-key: ${{ secrets.OIKORA_AUTOMATION_APP_PRIVATE_KEY }}
+
+      - name: Invalidar autorização do SHA anterior
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        with:
+          github-token: ${{ steps.app-token.outputs.token }}
+          script: |
+            const pullRequestId = context.payload.pull_request.node_id;
+            const number = context.payload.pull_request.number;
+
+            if (context.payload.action === "synchronize") {
+              const result = await github.graphql(
+                `query($owner: String!, $repo: String!, $number: Int!) {
+                  repository(owner: $owner, name: $repo) {
+                    pullRequest(number: $number) {
+                      autoMergeRequest { enabledAt }
+                    }
+                  }
+                }`,
+                { ...context.repo, number },
+              );
+              if (result.repository.pullRequest.autoMergeRequest) {
+                await github.graphql(
+                  `mutation($pullRequestId: ID!) {
+                    disablePullRequestAutoMerge(input: { pullRequestId: $pullRequestId }) {
+                      pullRequest { number }
+                    }
+                  }`,
+                  { pullRequestId },
+                );
+              }
+            }
+
+            await github.rest.repos.createCommitStatus({
+              ...context.repo,
+              sha: process.env.HEAD_SHA,
+              state: "pending",
+              context: "revisao-automatica",
+              description: "Aguardando revisão automática deste SHA",
+              target_url: `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`,
+            });
+
       - name: Disparar workflow confiável da branch principal
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:

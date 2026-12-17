@@ -109,10 +109,14 @@ jobs:
               /^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|versoes\.env|dev|dev\.env)$/,
               /^api\/(composer\.(?:json|lock)|openapi\.json)$/,
               /^api\/(config|bootstrap|database\/migrations)\//,
+              /^api\/app\/Modules\/[^/]+\/Infrastructure\/Database\/Migrations\//,
+              /^(web|packages\/api-contrato)\/package\.json$/,
               /^packages\/api-contrato\/src\/esquema\.ts$/,
             ];
+            const isProtected = path =>
+              typeof path === "string" && protectedPatterns.some(pattern => pattern.test(path));
             const protectedChanged = files.some(file =>
-              protectedPatterns.some(pattern => pattern.test(file.filename)),
+              isProtected(file.filename) || isProtected(file.previous_filename),
             );
             const internal = pr.head.repo?.full_name === process.env.GITHUB_REPOSITORY;
 
@@ -207,7 +211,10 @@ safe-outputs:
       - api/config/**
       - api/bootstrap/**
       - api/database/migrations/**
+      - api/app/Modules/*/Infrastructure/Database/Migrations/**
       - api/openapi.json
+      - web/package.json
+      - packages/api-contrato/package.json
       - packages/api-contrato/src/esquema.ts
     exclude-lock-yml: true
     protected-files: blocked
