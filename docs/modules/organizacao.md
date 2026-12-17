@@ -1,6 +1,6 @@
 # Módulo: Organização
 
-**Última atualização:** 2026-12-15
+**Última atualização:** 2026-12-17
 **Arquivos principais:** `api/app/Modules/Organizacao/**`, `api/app/Shared/Arquivos/**`, `api/database/migrations/*organizacoes*`, `api/database/migrations/*igrejas*`, `api/config/filesystems.php` (disco `arquivos`)
 
 ## Visão geral
@@ -22,7 +22,7 @@ Dono da organização (o cliente, com estado, fuso e marca), das regionais e das
 - **Público:** `GET /api/v1/igrejas/busca?q=`.
 - **Contract `IgrejasPublicas`:** a mesma busca e `localizar(uuid)`, que dá os ids internos da igreja e da organização antes de haver contexto de RLS.
 - **Painel (`/api/v1/painel`):** `GET|PUT /organizacao`, `POST /organizacao/logo` (`tipo_conteudo`, `tamanho`; 201 com `url`, `metodo`, `cabecalhos`, `caminho`, `expira_em`), `GET|POST /igrejas`, `PUT /igrejas/{id}`.
-- **Contract `ConsultaOrganizacoes`:** organizações disponíveis, migração, `perfilDeEnvio` (uuid, nome, fuso e `email_contato`, para os avisos), `idPorUuid`, `uuidDe`, `modoMatricula`.
+- **Contract `ConsultaOrganizacoes`:** organizações disponíveis, migração, `perfilDeEnvio` (uuid, nome, fuso e `email_contato`, para os avisos), `idPorUuid`, `uuidDe`, `identidadeVisual` (id público, nome e cor primária, para o tema da área do membro), `modoMatricula`.
 - **Contract `CatalogoIgrejas`:** igrejas e regionais por id e uuid, com resumo (uuid e nome).
 - **Porta compartilhada `Shared/Arquivos/ArquivosPrivados`:** URL assinada de envio e de leitura, usada pelo logo e pela foto da ficha.
 
@@ -52,6 +52,7 @@ Dono da organização (o cliente, com estado, fuso e marca), das regionais e das
 ## Changelog
 | Data | Mudança | Origem (task/spec/adr) |
 |---|---|---|
+| 2026-12-17 | `ConsultaOrganizacoes::identidadeVisual`. | OIK-SPEC-0006 T-11 |
 | 2026-12-15 | Busca pública de igrejas e Contract `IgrejasPublicas`. | OIK-SPEC-0006 T-05 |
 | 2026-12-15 | Cidade da igreja no cadastro (API e painel) e na busca pública. | OIK-SPEC-0006 T-05 |
 | 2026-11-23 | Provisionamento da organização; `organizacoes.identificador`; `ConsultaOrganizacoes::limiteWhatsappMensal`. | OIK-SPEC-0001 T-23, T-20 |

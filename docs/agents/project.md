@@ -37,7 +37,7 @@ Só comandos que já rodaram com sucesso, com a duração observada.
 Pré-requisitos: Node 26.13.0 e pnpm 12.16.1. Instalar dependências: `pnpm install --frozen-lockfile` (~1 min com cache do pnpm).
 Teste focado: `<governança>/scripts/run-quiet.sh pnpm --filter web exec vitest run src/features/Identidade` (~20 s)
 Suíte do módulo: `<governança>/scripts/run-quiet.sh pnpm test:web` (~50 s)
-Pre-Review Gate do front: `<governança>/scripts/run-quiet.sh pnpm gate` (~1,5 min; inclui `size-limit`, painel ≤ 350 KB gzip).
+Pre-Review Gate do front: `<governança>/scripts/run-quiet.sh pnpm gate` (~1,5 min; inclui `size-limit`, painel ≤ 350 KB e membro ≤ 200 KB gzip).
 Subir tudo (Docker): `./dev up -d --build --wait` (~5 min na primeira compilação do MinIO; ~1 min com cache).
 No Windows (Git Bash): `export COMPOSE_PATH_SEPARATOR=:` antes do `./dev`; e `infra/minio/docker-entrypoint.sh` precisa estar em LF (com CRLF, o MinIO sai com código 255).
 Estado dos serviços: `./dev ps --all` (esperado em dev, via `./dev`: nove serviços — sem `worker-pesadas`, cuja fila `pesadas` o `worker-geral` assume; `api-preparar` encerrado com código 0). Produção/CI (só `versoes.env`, `compose.yaml` puro): dez serviços, com `worker-codigos`, `worker-geral` e `worker-pesadas` separados (U-30).

@@ -84,7 +84,7 @@ As ondas seguem as dependências; dentro de uma onda as tasks não compartilham 
 - **Onda:** W3
 - **Depende de:** T-06
 - **Arquivos de saída:** `api/app/Modules/Programacao/Domain/ProgramacaoFixa/`, `api/app/Modules/Programacao/Application/ProgramacaoFixa/`, `api/app/Modules/Programacao/Infrastructure/ProgramacoesFixasPostgres.php`, `api/app/Modules/Programacao/Infrastructure/Rotinas/GerarCultosDoMes.php`, `api/app/Modules/Programacao/Infrastructure/Database/Migrations/2026_12_08_000800_criar_programacoes_fixas.php`, `api/app/Modules/Programacao/Presentation/rotas-painel-programacao-fixa.php`, `api/app/Modules/Programacao/Presentation/ProgramacaoFixaController.php`, `api/tests/Feature/Programacao/ProgramacaoFixaTest.php`, `api/tests/Unit/Programacao/RecorrenciaTest.php`
-- **Status:** Pendente
+- **Status:** Codificada em W3 — programação fixa, prévia e geração mensal; em revisão desde 17/12/2026
 - **Detalhe:** [tasks/T-08.md](tasks/T-08.md)
 
 ## T-09 — Delegação de "criar escala" e liderança no `/me`
@@ -92,7 +92,7 @@ As ondas seguem as dependências; dentro de uma onda as tasks não compartilham 
 - **Onda:** W3
 - **Depende de:** T-01, T-07
 - **Arquivos de saída:** `api/app/Modules/Escalas/Application/Estrutura/Delegacoes/`, `api/app/Modules/Escalas/Infrastructure/Estrutura/LiderancaDeMinisterioPostgres.php`, `api/app/Modules/Escalas/Infrastructure/Estrutura/DelegacoesPostgres.php`, `api/app/Modules/Escalas/Infrastructure/Database/Migrations/2026_12_08_000900_criar_delegacoes_escala.php`, `api/app/Modules/Escalas/Presentation/Estrutura/rotas-membro-delegacoes.php`, `api/app/Modules/Escalas/Presentation/Estrutura/DelegacoesController.php`, `api/app/Modules/Identidade/Presentation/MeController.php`, `api/tests/Feature/Escalas/DelegacaoTest.php`, `api/tests/Feature/Identidade/MeLiderancaTest.php`
-- **Status:** Pendente
+- **Status:** Codificada em W3 — delegação de "criar escala" e liderança no `/me`; em revisão desde 17/12/2026
 - **Detalhe:** [tasks/T-09.md](tasks/T-09.md)
 
 ## T-10 — Funções, membros do ministério, habilidades e regras de serviço
@@ -100,15 +100,15 @@ As ondas seguem as dependências; dentro de uma onda as tasks não compartilham 
 - **Onda:** W3
 - **Depende de:** T-07
 - **Arquivos de saída:** `api/app/Modules/Escalas/Application/Estrutura/Membros/`, `api/app/Modules/Escalas/Application/Estrutura/Funcoes/`, `api/app/Modules/Escalas/Domain/Estrutura/RegraDeServico.php`, `api/app/Modules/Escalas/Infrastructure/Estrutura/Membros/`, `api/app/Modules/Escalas/Infrastructure/Database/Migrations/2026_12_08_001000_criar_funcoes_habilidades_e_regras.php`, `api/app/Modules/Escalas/Presentation/Estrutura/rotas-membro-equipe-ministerio.php`, `api/app/Modules/Escalas/Presentation/Estrutura/rotas-painel-membros.php`, `api/app/Modules/Escalas/Presentation/Estrutura/MembrosController.php`, `api/app/Modules/Escalas/Presentation/Estrutura/FuncoesController.php`, `api/app/Modules/Pessoas/Contracts/ExibicaoDaPessoa.php`, `api/app/Modules/Pessoas/Infrastructure/ExibicaoDaPessoaPostgres.php`, `api/app/Modules/Pessoas/PessoasServiceProvider.php`, `api/tests/Feature/Escalas/MembrosFuncoesTest.php`, `api/tests/Feature/Escalas/RegrasServicoTest.php`
-- **Status:** Pendente
+- **Status:** Codificada em W3 — funções, membros, habilidades e regras de serviço; em revisão desde 17/12/2026
 - **Detalhe:** [tasks/T-10.md](tasks/T-10.md)
 
 ## T-11 — Entrada web `membro`: login, criar conta e pedido de vínculo
 - **Issue:** #125
 - **Onda:** W3
 - **Depende de:** T-01, T-05
-- **Arquivos de saída:** `web/membro.html`, `web/src/app/membro/`, `web/vite.config.ts`, `web/.size-limit.json`, `compose.yaml`, `web/src/features/Identidade/ui/Conta/`, `web/src/features/Identidade/ui/PedidoVinculo/`, `web/src/features/Identidade/api/conta.ts`, `web/src/features/Identidade/index.ts`, `web/src/features/Escalas/index.ts`, `web/src/features/Escalas/rotas.ts`, `web/src/app/membro/__tests__/raiz.test.tsx`, `web/src/features/Identidade/__tests__/CriarContaVinculo.test.tsx`
-- **Status:** Pendente
+- **Arquivos de saída:** `web/membro.html`, `web/src/app/membro/`, `web/vite.config.ts`, `web/.size-limit.js`, `compose.yaml`, `web/src/features/Identidade/ui/Conta/`, `web/src/features/Identidade/ui/PedidoVinculo/`, `web/src/features/Identidade/api/conta.ts`, `web/src/features/Identidade/index.ts`, `web/src/features/Escalas/index.ts`, `web/src/features/Escalas/rotas.ts`, `web/src/app/membro/__tests__/raiz.test.tsx`, `web/src/features/Identidade/__tests__/CriarContaVinculo.test.tsx`
+- **Status:** Codificada em W3 — entrada web `membro`, com login, criar conta e pedido de vínculo; em revisão desde 17/12/2026
 - **Detalhe:** [tasks/T-11.md](tasks/T-11.md)
 
 ## T-12 — Escala por culto: rascunho, publicação, cópia, consolidada e alterações
