@@ -6,6 +6,7 @@ use App\Modules\Autorizacao\Contracts\AlcanceAtual;
 use App\Modules\Autorizacao\Domain\Permissao;
 use App\Modules\Organizacao\Contracts\CatalogoIgrejas;
 use App\Modules\Pessoas\Contracts\PessoasParaVinculo;
+use Illuminate\Support\Facades\Log;
 
 /**
  * `GET /painel/pedidos-vinculo`: pendentes das igrejas em que a secretaria decide, com as Pessoas parecidas.
@@ -36,11 +37,7 @@ final readonly class ListarPedidosVinculo
         $contatos = $this->pedidos->contatos(array_map(static fn (PedidoDeVinculo $p): int => $p->contaId, $pedidos));
         $igrejas = $this->igrejas->resumo(array_values(array_unique(array_map(static fn (PedidoDeVinculo $p): int => $p->igrejaId, $pedidos))));
 
-        $sugestoes = [];
-        foreach ($pedidos as $pedido) {
-            $contato = $contatos[$pedido->contaId] ?? null;
-            $sugestoes[$pedido->id] = $this->pessoas->sugerir($pedido->igrejaId, $pedido->nome, $contato?->emailConfiavel(), $contato?->celularConfiavel());
-        }
+        $sugestoes = $this->sugestoes($pedidos, $contatos);
         $comConta = $this->pedidos->pessoasComConta(array_values(array_unique(array_column(array_merge(...$sugestoes), 'id'))));
 
         return ['total' => $total, 'itens' => array_map(static function (PedidoDeVinculo $pedido) use ($contatos, $igrejas, $sugestoes, $comConta): array {
@@ -68,5 +65,41 @@ final readonly class ListarPedidosVinculo
                 'acoes' => ['ligar', 'criar', 'recusar'],
             ];
         }, $pedidos)];
+    }
+
+    /**
+     * A semelhança de nomes é a parte cara da fila: uma consulta por página, com a duração no log (PERF-002).
+     *
+     * @param  list<PedidoDeVinculo>  $pedidos
+     * @param  array<int, ContatosDeQuemPediu>  $contatos  pelo id da conta
+     * @return array<int, list<array{id: int, uuid: string, nome: string, motivos: list<string>}>> pelo id do pedido
+     */
+    private function sugestoes(array $pedidos, array $contatos): array
+    {
+        if ($pedidos === []) {
+            return [];
+        }
+
+        $buscas = [];
+        foreach ($pedidos as $pedido) {
+            $contato = $contatos[$pedido->contaId] ?? null;
+            $buscas[$pedido->id] = [
+                'igreja_id' => $pedido->igrejaId,
+                'nome' => $pedido->nome,
+                'email' => $contato?->emailConfiavel(),
+                'celular' => $contato?->celularConfiavel(),
+            ];
+        }
+
+        $inicio = microtime(true);
+        $sugestoes = $this->pessoas->sugerir($buscas);
+        Log::info('membro.vinculo_sugestoes', [
+            'entity' => 'pedido_vinculo',
+            'status' => 'success',
+            'count' => count($pedidos),
+            'duration_ms' => (int) round((microtime(true) - $inicio) * 1000),
+        ]);
+
+        return $sugestoes;
     }
 }

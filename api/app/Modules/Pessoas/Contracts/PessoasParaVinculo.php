@@ -9,11 +9,13 @@ namespace App\Modules\Pessoas\Contracts;
 interface PessoasParaVinculo
 {
     /**
-     * Pessoas da igreja, fora da lixeira, com nome parecido ou com o mesmo e-mail ou telefone.
+     * Para cada pedido, as Pessoas da igreja dele, fora da lixeira, com nome parecido ou com o mesmo e-mail ou
+     * telefone. Uma consulta só, qualquer que seja a quantidade de pedidos (PERF-002).
      *
-     * @return list<array{id: int, uuid: string, nome: string, motivos: list<string>}> até 5; `motivos`: `nome`, `email`, `celular`
+     * @param  array<int, array{igreja_id: int, nome: string, email: string|null, celular: string|null}>  $pedidos  pelo id do pedido
+     * @return array<int, list<array{id: int, uuid: string, nome: string, motivos: list<string>}>> pelo mesmo id, até 5 em cada; `motivos`: `nome`, `email`, `celular`
      */
-    public function sugerir(int $igrejaId, string $nome, ?string $email, ?string $celular): array;
+    public function sugerir(array $pedidos): array;
 
     /** Id da Pessoa, se ela é desta igreja e não está na lixeira. */
     public function daIgreja(int $igrejaId, string $pessoaUuid): ?int;

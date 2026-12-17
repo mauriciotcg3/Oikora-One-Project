@@ -97,7 +97,7 @@ Contract publicado para Avisos: `Contracts/CodigosDeIdentidade` (`emitir`, `para
 - **Eventos logados** em `eventos_autenticacao`, com identificador e IP em HMAC: `auth.login.sucesso`, `auth.login.falha`, `auth.login.limite`, `auth.login.conta_bloqueada`, `auth.login.dois_fatores_pendente`, `auth.2fa.sucesso`, `auth.2fa.falha`, `auth.2fa.limite`, `auth.senha.recuperacao_pedida`, `auth.senha.recuperacao_limite`, `auth.senha.redefinida`, `auth.senha.trocada`, `auth.2fa.ativado`, `auth.2fa.desativado`, `auth.contato.verificado`, `auth.login.canal_indisponivel`, `auth.elevacao`, `auth.elevacao.falha`, `auth.elevacao.sem_dois_fatores`. O canal de `auth.2fa.sucesso` pode ser `recuperacao`.
 - **Auditoria:** `auth.elevacao` também vai para a auditoria da organização ativa, com `via` (`login` ou `dialogo`) e `segundo_fator`. No login de quem tem mais de uma organização, a elevação fica só em `eventos_autenticacao`, porque ainda não há organização escolhida.
 - **Área do membro:** `membro.requisicao` (rota e status) e `membro.acesso_negado` (motivo), com `cliente` (`membro@<build>`, do `X-Cliente`) e sem dado pessoal.
-- **Pedido de vínculo:** `membro.vinculo_pedido`, `membro.vinculo_aprovado` e `membro.vinculo_recusado`, com o uuid do pedido e sem dado pessoal.
+- **Pedido de vínculo:** `membro.vinculo_pedido`, `membro.vinculo_aprovado` e `membro.vinculo_recusado`, com o uuid do pedido e sem dado pessoal. A lista do painel registra `membro.vinculo_sugestoes`, com `count` (pedidos na página) e `duration_ms` da busca de Pessoas parecidas: é por ela que se acompanha o custo da semelhança de nomes (PERF-002).
 - **Métricas expostas:** nenhuma ainda (T-06).
 - **Erros comuns:** todo erro traz `request_id` no corpo e `X-Request-Id` no cabeçalho, que aparece também no evento. 419 é token CSRF ausente ou vencido.
 
@@ -122,6 +122,7 @@ Contract publicado para Avisos: `Contracts/CodigosDeIdentidade` (`emitir`, `para
 ## Changelog
 | Data | Mudança | Origem (task/spec/adr) |
 |---|---|---|
+| 2026-12-17 | Correção de revisão: as sugestões da fila de pedidos saem de uma consulta por página, com a duração em `membro.vinculo_sugestoes`. | OIK-SPEC-0006 T-05; PERF-002 |
 | 2026-12-15 | Pedido de vínculo à igreja: pedir e acompanhar pela conta; listar, ligar, criar Pessoa e recusar no painel. | OIK-SPEC-0006 T-05 |
 | 2026-12-10 | Base da área do membro: grupo `membro`, `AtorMembro`, `GET /membro/sessao` e Contract `AcessoDeMembro`. | OIK-SPEC-0006 T-01 |
 | 2026-11-23 | `GET /painel/acessos` (acessos, papéis e convites válidos, com `acessos.gerir` na organização); Contract `ConviteDoProvisionamento` (convite sem emissor); `AcessosDaOrganizacao::ativoDaPessoa|religarPessoa|revogarDaPessoa|pessoaTeveAcesso`. Telas de cadastro do 2FA, aceite de convite e seletor de organização. | OIK-SPEC-0001 T-23, T-32, T-35, T-38, T-40 |

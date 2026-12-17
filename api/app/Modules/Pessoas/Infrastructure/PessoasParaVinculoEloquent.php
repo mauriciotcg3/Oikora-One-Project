@@ -15,46 +15,73 @@ final readonly class PessoasParaVinculoEloquent implements PessoasParaVinculo
 {
     private const LIMITE = 5;
 
-    /** Semelhança mínima do nome (pg_trgm): aceita nome do meio faltando e erro de digitação. */
-    private const NOME_PARECIDO = 'similarity(nome_busca, ?) >= 0.5';
+    /** Os pedidos da página, como linhas da consulta. */
+    private const PEDIDOS = 'jsonb_to_recordset(?::jsonb) as pedido(id bigint, igreja_id bigint, nome text, email text, celular text)';
 
-    private const MESMO_EMAIL = "exists (select 1 from pessoa_contatos c where c.organizacao_id = pessoas.organizacao_id and c.pessoa_id = pessoas.id and c.tipo = 'email' and lower(c.valor) = ?)";
-
-    private const MESMO_CELULAR = "exists (select 1 from pessoa_contatos c where c.organizacao_id = pessoas.organizacao_id and c.pessoa_id = pessoas.id and c.tipo in ('celular', 'telefone') and c.valor = ?)";
+    /** Motivo → critério. Nome: semelhança mínima (pg_trgm) que aceita nome do meio faltando e erro de digitação. */
+    private const CRITERIOS = [
+        'nome' => 'similarity(pessoas.nome_busca, pedido.nome) >= 0.5',
+        'email' => "exists (select 1 from pessoa_contatos c where c.organizacao_id = pessoas.organizacao_id and c.pessoa_id = pessoas.id and c.tipo = 'email' and lower(c.valor) = pedido.email)",
+        'celular' => "exists (select 1 from pessoa_contatos c where c.organizacao_id = pessoas.organizacao_id and c.pessoa_id = pessoas.id and c.tipo in ('celular', 'telefone') and c.valor = pedido.celular)",
+    ];
 
     public function __construct(private AlcanceAtual $alcance) {}
 
-    public function sugerir(int $igrejaId, string $nome, ?string $email, ?string $celular): array
+    public function sugerir(array $pedidos): array
     {
-        $criterios = ['nome' => [self::NOME_PARECIDO, Str::lower(Str::ascii(Contato::nome($nome)))]];
-        if ($email !== null) {
-            $criterios['email'] = [self::MESMO_EMAIL, Contato::email($email)];
-        }
-        if ($celular !== null) {
-            $criterios['celular'] = [self::MESMO_CELULAR, $celular];
+        if ($pedidos === []) {
+            return [];
         }
 
-        return $this->comoSistema(function () use ($igrejaId, $criterios): array {
-            $consulta = $this->ativas($igrejaId)->select(['id', 'uuid', 'nome']);
-            foreach ($criterios as $motivo => [$sql, $valor]) {
-                $consulta->selectRaw("({$sql}) as motivo_{$motivo}", [$valor]);
+        $linhas = [];
+        foreach ($pedidos as $id => $pedido) {
+            $linhas[] = [
+                'id' => $id,
+                'igreja_id' => $pedido['igreja_id'],
+                'nome' => Str::lower(Str::ascii(Contato::nome($pedido['nome']))),
+                'email' => $pedido['email'] === null ? null : Contato::email($pedido['email']),
+                'celular' => $pedido['celular'],
+            ];
+        }
+
+        $parecidas = $this->comoSistema(function () use ($linhas): array {
+            $pessoas = Pessoa::query()
+                ->select(['pessoas.id', 'pessoas.uuid', 'pessoas.nome'])
+                ->whereColumn('pessoas.igreja_id', 'pedido.igreja_id')
+                ->whereNull('pessoas.excluida_em')
+                ->where(function (Builder $filtro): void {
+                    foreach (self::CRITERIOS as $sql) {
+                        $filtro->orWhereRaw($sql);
+                    }
+                })
+                ->orderBy('pessoas.nome')->orderBy('pessoas.id')
+                ->limit(self::LIMITE);
+            foreach (self::CRITERIOS as $motivo => $sql) {
+                $pessoas->selectRaw("({$sql}) as motivo_{$motivo}");
             }
-            $consulta->where(function (Builder $filtro) use ($criterios): void {
-                foreach ($criterios as [$sql, $valor]) {
-                    $filtro->orWhereRaw($sql, [$valor]);
-                }
-            });
 
-            return array_values($consulta->orderBy('nome')->orderBy('id')->limit(self::LIMITE)->get()->map(static fn (Pessoa $pessoa): array => [
-                'id' => (int) $pessoa->getKey(),
-                'uuid' => $pessoa->uuid,
-                'nome' => $pessoa->nome,
-                'motivos' => array_values(array_filter(
-                    array_keys($criterios),
-                    static fn (string $motivo): bool => (bool) $pessoa->getAttribute("motivo_{$motivo}"),
-                )),
-            ])->all());
+            return DB::query()
+                ->fromRaw(self::PEDIDOS, [json_encode($linhas, JSON_THROW_ON_ERROR)])
+                ->joinLateral($pessoas, 'pessoa')
+                ->orderBy('pedido.id')->orderBy('pessoa.nome')->orderBy('pessoa.id')
+                ->get(['pedido.id as pedido_id', 'pessoa.*'])
+                ->all();
         });
+
+        $sugestoes = array_fill_keys(array_keys($pedidos), []);
+        foreach ($parecidas as $pessoa) {
+            $sugestoes[(int) $pessoa->pedido_id][] = [
+                'id' => (int) $pessoa->id,
+                'uuid' => (string) $pessoa->uuid,
+                'nome' => (string) $pessoa->nome,
+                'motivos' => array_values(array_filter(
+                    array_keys(self::CRITERIOS),
+                    static fn (string $motivo): bool => (bool) $pessoa->{"motivo_{$motivo}"},
+                )),
+            ];
+        }
+
+        return $sugestoes;
     }
 
     public function daIgreja(int $igrejaId, string $pessoaUuid): ?int

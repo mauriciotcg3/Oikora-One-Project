@@ -183,6 +183,65 @@ it('lista os pedidos da igreja com sugestões por nome, e-mail e telefone', func
         ->and($sugestoes[uuidDe('pessoas', $porNome)]['tem_conta'])->toBeFalse();
 });
 
+/** Pedido pendente de uma conta nova, direto no banco. */
+function pedidoPendenteDe(string $nome, int $organizacaoId, int $igrejaId, int $numero): string
+{
+    $conta = criarContaVerificada(['email' => "conta{$numero}@exemplo.test", 'celular' => '+55119000000'.str_pad((string) $numero, 2, '0', STR_PAD_LEFT)]);
+
+    return uuidDe('pedidos_vinculo', inserirComoDono('pedidos_vinculo', [
+        'organizacao_id' => $organizacaoId, 'igreja_id' => $igrejaId, 'conta_id' => $conta,
+        'nome' => $nome, 'nascimento' => '1990-05-20', 'estado' => 'pendente',
+    ]));
+}
+
+it('busca as sugestões da página numa consulta só, qualquer que seja a quantidade de pedidos', function (): void {
+    pedidoPendenteDe('Pessoa Um', $this->org, $this->sede, 1);
+    entrarNoPainel($this->org, $this->sede, [Permissao::VinculosDecidir]);
+    $listar = fn (int $quantos): array => sqlDe(fn () => $this->getJson(ROTA_PEDIDOS_PAINEL)->assertOk()->assertJsonCount($quantos, 'data'));
+    $this->getJson(ROTA_PEDIDOS_PAINEL)->assertOk();
+
+    $comUm = $listar(1);
+    foreach (range(2, 12) as $numero) {
+        pedidoPendenteDe("Pessoa {$numero}", $this->org, $this->sede, $numero);
+    }
+    capturarLog();
+    $comDoze = $listar(12);
+
+    $porSemelhanca = array_filter($comDoze, fn (string $sql): bool => str_contains($sql, 'similarity('));
+    expect($porSemelhanca)->toHaveCount(1)
+        ->and(count($comDoze))->toBe(count($comUm));
+
+    $log = collect(linhasDoLog())->firstWhere('mensagem', 'membro.vinculo_sugestoes')['contexto'];
+    expect($log['count'])->toBe(12)
+        ->and($log)->toHaveKey('duration_ms')
+        ->and(conteudoDoLog())->not->toContain('Pessoa 2');
+});
+
+it('separa as sugestões por pedido e por igreja, com no máximo 5 em cada', function (): void {
+    $daSede = [];
+    foreach (range(1, 6) as $vez) {
+        $daSede[] = uuidDe('pessoas', criarPessoa($this->org, $this->sede, ['nome' => 'Maria das Dores']));
+    }
+    $joao = uuidDe('pessoas', criarPessoa($this->org, $this->sede, ['nome' => 'João Batista']));
+    $daOutra = uuidDe('pessoas', criarPessoa($this->org, $this->outra, ['nome' => 'Maria das Dores']));
+    $outraOrg = criarOrganizacao('Outra denominação');
+    criarPessoa($outraOrg, criarIgreja($outraOrg, 'Sede'), ['nome' => 'Maria das Dores']);
+
+    $mariaSede = pedidoPendenteDe('Maria das Dores', $this->org, $this->sede, 1);
+    $joaoSede = pedidoPendenteDe('João Batista', $this->org, $this->sede, 2);
+    $mariaOutra = pedidoPendenteDe('Maria das Dores', $this->org, $this->outra, 3);
+    $semParecida = pedidoPendenteDe('Zuleica Quaresma', $this->org, $this->sede, 4);
+    entrarNoPainel($this->org, $this->sede, [Permissao::VinculosDecidir]);
+
+    $pedidos = collect($this->getJson(ROTA_PEDIDOS_PAINEL)->assertOk()->json('data'))
+        ->mapWithKeys(fn (array $pedido): array => [$pedido['uuid'] => array_column($pedido['sugestoes'], 'uuid')]);
+
+    expect($pedidos[$mariaSede])->toBe(array_slice($daSede, 0, 5))
+        ->and($pedidos[$joaoSede])->toBe([$joao])
+        ->and($pedidos[$mariaOutra])->toBe([$daOutra])
+        ->and($pedidos[$semParecida])->toBe([]);
+});
+
 it('não sugere nem copia para a ficha um contato que a conta não verificou', function (): void {
     DB::connection('pgsql_dono')->table('contas')->where('id', $this->conta)->update(['email_verificado_em' => null]);
     criarContato($this->org, criarPessoa($this->org, $this->sede, ['nome' => 'Dona Lia']), 'email', 'maria@exemplo.test');
