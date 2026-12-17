@@ -110,11 +110,10 @@ describe('certificacao global do Oikora UI Standard', () => {
     const inventario = readFileSync(caminhoInventario, 'utf8')
     const superficiesFuturas = inventario
       .split('\n')
-      .filter((linha) => /^\| (?:Área web do membro|Formulários e páginas públicas|Aplicativo das lojas) \|/.test(linha))
+      .filter((linha) => /^\| (?:Formulários e páginas públicas|Aplicativo das lojas) \|/.test(linha))
       .map((linha) => linha.split('|').slice(1, -1).map((celula) => celula.trim()))
 
     expect(superficiesFuturas.map(([superficie]) => superficie)).toEqual([
-      'Área web do membro',
       'Formulários e páginas públicas',
       'Aplicativo das lojas',
     ])

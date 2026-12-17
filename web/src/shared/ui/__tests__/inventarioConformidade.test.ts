@@ -39,6 +39,15 @@ describe('inventário de conformidade das telas', () => {
     expect(rotasInventariadas).toEqual(rotasVisiveis())
   })
 
+  it('mantém toda rota da área do membro no inventário', () => {
+    const fonte = readFileSync(resolve(process.cwd(), 'src/app/membro/caminhos.ts'), 'utf8')
+    const fixas = [...fonte.matchAll(/'(\/[^']*)'/g)].map(([, caminho]) => (caminho === '/' ? '/membro' : `/membro${caminho}`))
+    const inventariadas = [...readFileSync(caminhoInventario, 'utf8').matchAll(/^\|\s*(\/membro[^\s|]*)/gm)].map(([, rota]) => rota)
+
+    expect(inventariadas.sort()).toEqual([...fixas, '/membro/$'].sort())
+    expect(readFileSync(caminhoInventario, 'utf8')).not.toMatch(/^\| Área web do membro \| Não implementada/m)
+  })
+
   it('declara os critérios verificáveis de cada tela atual', () => {
     const inventario = readFileSync(caminhoInventario, 'utf8')
     const cabecalho = inventario.split('\n').find((linha) => linha.startsWith('| Rota |'))
@@ -70,7 +79,6 @@ describe('inventário de conformidade das telas', () => {
     const inventario = readFileSync(caminhoInventario, 'utf8')
 
     expect(inventario).toContain('## Superfícies ainda não implementadas')
-    expect(inventario).toMatch(/Área web do membro[\s\S]*Não implementada/)
     expect(inventario).toMatch(/Formulários e páginas públicas[\s\S]*Não implementada/)
     expect(inventario).toMatch(/Aplicativo das lojas[\s\S]*Não implementada/)
   })

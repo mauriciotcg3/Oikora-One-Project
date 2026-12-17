@@ -2,9 +2,10 @@ import react from '@vitejs/plugin-react'
 import { loadEnv, type Connect, type Plugin } from 'vite'
 import { configDefaults, defineConfig } from 'vitest/config'
 
-// Cada entrada é uma SPA (OIK-ADR-0006 §1): /painel e /painel/* servem painel.html.
+// Cada entrada é uma SPA (OIK-ADR-0006 §1): /painel e /painel/* servem painel.html; /membro, membro.html.
 const reescreverEntradas: Connect.NextHandleFunction = (req, _res, next) => {
-  if (req.url && /^\/painel(\/[^.?]*)?(\?.*)?$/.test(req.url)) req.url = '/painel.html'
+  const entrada = /^\/(painel|membro)(\/[^.?]*)?(\?.*)?$/.exec(req.url ?? '')?.[1]
+  if (entrada) req.url = `/${entrada}.html`
   next()
 }
 
@@ -30,7 +31,7 @@ export default defineConfig(({ mode }) => {
     watch: ambiente.OBSERVAR_POR_POLLING === 'true' ? { usePolling: true, interval: 300 } : undefined,
   },
   build: {
-    rollupOptions: { input: { painel: 'painel.html' } },
+    rollupOptions: { input: { painel: 'painel.html', membro: 'membro.html' } },
   },
   test: {
     environment: 'jsdom',

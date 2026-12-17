@@ -40,8 +40,9 @@ export default tseslint.config(
       'no-restricted-imports': ['error', {
         patterns: [
           { regex: '(^|/)(pages|app)(/|$)', message: 'features/ não conhece pages nem app (FE-DEP-001).' },
-          // De dentro de `features/<A>/<segmento>/`, `../../<B>/` é outra feature (nomes em PascalCase).
-          { regex: '^\\.\\./\\.\\./[A-Z][^/]*/', message: 'Outra feature só pelo index.ts dela (FE-MOD-003).' },
+          // De dentro de `features/<A>/<segmento>/` ou de uma pasta dele, `../../<B>/` é outra feature (nomes
+          // em PascalCase; sem `caseSensitive`, a regra também pegaria `../../api/` da própria feature).
+          { regex: '^(\\.\\./){2,3}[A-Z][^/]*/', caseSensitive: true, message: 'Outra feature só pelo index.ts dela (FE-MOD-003).' },
           fundoDeFeature,
         ],
       }],

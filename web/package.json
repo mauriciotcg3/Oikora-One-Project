@@ -3,6 +3,11 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "sideEffects": [
+    "**/*.css",
+    "./src/app/*/main.tsx",
+    "./src/test/setup.ts"
+  ],
   "scripts": {
     "dev": "vite --open /painel/login",
     "build": "tsc --noEmit && vite build",

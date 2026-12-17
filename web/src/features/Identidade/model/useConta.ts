@@ -1,5 +1,17 @@
 import { useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from '@tanstack/react-query'
-import { escolherOrganizacao, lerConvite, lerMe, type DadosConvite, type Me } from '../api/conta'
+import {
+  criarConta,
+  escolherOrganizacao,
+  lerConvite,
+  lerMe,
+  lerSessaoDeMembro,
+  semAcessoDeMembro,
+  type DadosConvite,
+  type Me,
+  type NovaConta,
+  type ResultadoConta,
+  type SessaoDeMembro,
+} from '../api/conta'
 
 // Estado de servidor da conta (FE-STATE-001): `/me` e o convite em cache curto; trocar de organização
 // descarta todo o cache, porque cada dado do painel é da organização ativa.
@@ -8,6 +20,20 @@ export const chaveMe = ['identidade', 'me'] as const
 
 export function useMe(): UseQueryResult<Me | null> {
   return useQuery({ queryKey: chaveMe, queryFn: lerMe, staleTime: 30_000 })
+}
+
+/** Sessão na área do membro da organização ativa; sem organização, não pergunta. */
+export function useSessaoMembro(organizacaoId: string | null): UseQueryResult<SessaoDeMembro> {
+  return useQuery({
+    queryKey: ['identidade', 'sessao-membro', organizacaoId],
+    queryFn: lerSessaoDeMembro,
+    enabled: organizacaoId !== null,
+    retry: (tentativas, erro) => !semAcessoDeMembro(erro) && tentativas < 2,
+  })
+}
+
+export function useCriarConta(): UseMutationResult<ResultadoConta, Error, NovaConta> {
+  return useMutation({ mutationFn: criarConta })
 }
 
 export function useConvite(token: string): UseQueryResult<DadosConvite | null> {

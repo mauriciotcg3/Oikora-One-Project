@@ -43,10 +43,11 @@ interface Props {
   enviando: boolean
   falha: MotivoFalha | null
   aoEsquecer: () => void
+  aoCriarConta?: () => void
   focarAoMontar: boolean
 }
 
-export function FormularioLogin({ aoEnviar, enviando, falha, aoEsquecer, focarAoMontar }: Props): ReactNode {
+export function FormularioLogin({ aoEnviar, enviando, falha, aoEsquecer, aoCriarConta, focarAoMontar }: Props): ReactNode {
   const { t } = useTranslation('identidade')
   const [senhaVisivel, setSenhaVisivel] = useState(false)
   const [capsLock, setCapsLock] = useState(false)
@@ -156,7 +157,16 @@ export function FormularioLogin({ aoEnviar, enviando, falha, aoEsquecer, focarAo
         </Button>
       </Box>
       <Typography color="text.secondary" sx={{ fontSize: '0.9375rem' }}>
-        {t('login.ajuda')}
+        {aoCriarConta ? (
+          <>
+            {t('login.semConta')}{' '}
+            <Link component="button" type="button" onClick={aoCriarConta} sx={{ verticalAlign: 'baseline' }}>
+              {t('login.criarConta')}
+            </Link>
+          </>
+        ) : (
+          t('login.ajuda')
+        )}
       </Typography>
     </Tela>
   )

@@ -28,9 +28,13 @@ export class FalhaAutenticacao extends Error {
   }
 }
 
+/** Entrada do SPA: só o login pelo `painel` já abre a elevação (U-32). */
+export type EntradaDoLogin = 'painel' | 'membro'
+
 export interface Credenciais {
   identificador: string
   senha: string
+  entrada: EntradaDoLogin
 }
 
 export type ConfirmacaoDoisFatores = { codigo: string } | { codigo_recuperacao: string }
@@ -51,14 +55,11 @@ function desafioDe(erro: ErroHttp): DesafioDoisFatores | undefined {
     : undefined
 }
 
-/**
- * Login pela entrada `painel`, que já abre a elevação (U-32). Só um parâmetro: a função é usada direto
- * como `mutationFn`, que recebe o contexto da mutation no segundo argumento.
- */
+/** Só um parâmetro: a função é usada direto como `mutationFn`, que recebe o contexto da mutation no segundo. */
 export async function entrar(credenciais: Credenciais): Promise<ResultadoLogin> {
   await renovarCsrf()
   try {
-    await requisitar<unknown>('POST', '/auth/login', { ...credenciais, entrada: 'painel' })
+    await requisitar<unknown>('POST', '/auth/login', credenciais)
     return { tipo: 'autenticado' }
   } catch (erro) {
     const desafio = erro instanceof ErroHttp && erro.status === 403 ? desafioDe(erro) : undefined

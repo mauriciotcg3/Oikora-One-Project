@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FalhaAutenticacao, type DesafioDoisFatores, type MotivoFalha } from '../api/autenticacao'
+import { FalhaAutenticacao, type DesafioDoisFatores, type EntradaDoLogin, type MotivoFalha } from '../api/autenticacao'
 import { normalizarIdentificador } from '../lib/identificador'
 import { useConfirmarDoisFatores, useEntrar, useEnviarCodigo, usePedirRecuperacaoSenha } from '../model/useAutenticacao'
 import { FormularioCodigo, type RespostaAcao } from './FormularioCodigo'
@@ -11,7 +11,7 @@ import { IconeConfirmado, IconeEmail } from './icones'
 import { LayoutLogin } from './LayoutLogin'
 import { TelaConcluida } from './TelaConcluida'
 
-// Fluxo do login do painel (T-38): entrar → código de 2FA ou de recuperação → painel;
+// Fluxo do login, igual nas duas entradas (T-38): entrar → código de 2FA ou de recuperação → aoEntrar;
 // e "esqueci a senha". Telas e textos do protótipo aprovado em 2026-11-01.
 
 type Etapa = 'login' | 'codigo' | 'recuperacao' | 'esqueci' | 'esqueciEnviado' | 'concluido'
@@ -21,11 +21,14 @@ const ABRIR_PAINEL_EM_MS = 800
 const motivoDe = (erro: unknown): MotivoFalha => (erro instanceof FalhaAutenticacao ? erro.motivo : 'falha')
 
 interface Props {
-  /** Chamado depois do login concluído, para a entrada abrir o painel. */
+  /** Chamado depois do login concluído, para a entrada abrir a tela de destino. */
   aoEntrar: () => void
+  entrada?: EntradaDoLogin
+  /** Só na área do membro: no painel, a conta nasce do convite. */
+  aoCriarConta?: () => void
 }
 
-export function PaginaLogin({ aoEntrar }: Props): ReactNode {
+export function PaginaLogin({ aoEntrar, entrada = 'painel', aoCriarConta }: Props): ReactNode {
   const { t } = useTranslation('identidade')
   const [etapa, setEtapa] = useState<Etapa>('login')
   const [navegou, setNavegou] = useState(false)
@@ -52,7 +55,7 @@ export function PaginaLogin({ aoEntrar }: Props): ReactNode {
 
   const aoEnviarLogin = async ({ identificador, senha }: DadosLogin): Promise<MotivoFalha | null> => {
     try {
-      const resultado = await entrar.mutateAsync({ identificador: normalizarIdentificador(identificador), senha })
+      const resultado = await entrar.mutateAsync({ identificador: normalizarIdentificador(identificador), senha, entrada })
       if (resultado.tipo === 'dois_fatores') {
         setDesafio(resultado.desafio)
         irPara('codigo')
@@ -112,6 +115,7 @@ export function PaginaLogin({ aoEntrar }: Props): ReactNode {
           enviando={entrar.isPending}
           falha={falhaLogin}
           aoEsquecer={() => irPara('esqueci')}
+          aoCriarConta={aoCriarConta}
           focarAoMontar={navegou}
         />
       ) : null}
@@ -146,7 +150,7 @@ export function PaginaLogin({ aoEntrar }: Props): ReactNode {
         />
       ) : null}
       {etapa === 'concluido' ? (
-        <TelaConcluida id="titulo-concluido" icone={<IconeConfirmado />} titulo={t('concluido.titulo')} texto={t('concluido.texto')} />
+        <TelaConcluida id="titulo-concluido" icone={<IconeConfirmado />} titulo={t('concluido.titulo')} texto={t(entrada === 'membro' ? 'concluido.textoMembro' : 'concluido.texto')} />
       ) : null}
     </LayoutLogin>
   )

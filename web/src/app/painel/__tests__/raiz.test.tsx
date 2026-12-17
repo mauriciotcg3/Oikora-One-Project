@@ -2,7 +2,7 @@
 import { createMemoryHistory } from '@tanstack/react-router'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { criarClienteConsulta } from '../clienteConsulta'
+import { criarClienteConsulta } from '../../clienteConsulta'
 import { i18nPainel } from '../i18n'
 import { Raiz } from '../Raiz'
 import { criarRoteador } from '../roteador'
