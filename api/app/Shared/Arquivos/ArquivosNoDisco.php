@@ -27,10 +27,11 @@ final class ArquivosNoDisco implements ArquivosPrivados
 
     public function urlDeLeitura(string $caminho): ?string
     {
-        if (! $this->existe($caminho)) {
-            return null;
-        }
+        return $this->existe($caminho) ? $this->urlSemConferir($caminho) : null;
+    }
 
+    public function urlSemConferir(string $caminho): string
+    {
         return $this->disco()->temporaryUrl($caminho, now()->addMinutes($this->validade()));
     }
 

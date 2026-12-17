@@ -4,13 +4,11 @@ namespace App\Modules\Escalas\Application\Estrutura\Cargos;
 
 use App\Modules\Auditoria\Domain\EventoAuditoria;
 use App\Modules\Autorizacao\Contracts\AlcanceAtual;
-use App\Modules\Avisos\Contracts\Avisos;
-use App\Modules\Avisos\Contracts\Destinatario;
 use App\Modules\Avisos\Contracts\Referencia;
 use App\Modules\Avisos\Domain\TipoAviso;
+use App\Modules\Escalas\Application\Estrutura\AvisoAoMembro;
 use App\Modules\Escalas\Application\Estrutura\Ministerios\Ministerio;
 use App\Modules\Escalas\Application\Estrutura\RegistroDoMinisterio;
-use App\Modules\Identidade\Contracts\AcessosDaOrganizacao;
 use App\Modules\Pessoas\Contracts\ContatosDaPessoa;
 
 /**
@@ -22,9 +20,8 @@ final readonly class Ocupacao
     public function __construct(
         private AlcanceAtual $alcance,
         private Cargos $cargos,
-        private AcessosDaOrganizacao $acessos,
         private ContatosDaPessoa $pessoas,
-        private Avisos $avisos,
+        private AvisoAoMembro $aviso,
         private RegistroDoMinisterio $registro,
     ) {}
 
@@ -37,14 +34,14 @@ final readonly class Ocupacao
 
         $encerrada = $this->cargos->desocupar($cargo->id);
         if ($encerrada !== null && $cargo->ocupanteId !== null) {
-            $this->avisar(TipoAviso::CargoRetirado, $cargo->ocupanteId, $encerrada, null);
+            $this->aviso->enviar(TipoAviso::CargoRetirado, $cargo->ocupanteId, new Referencia('ocupacao_cargo', $encerrada));
         }
         if ($pessoaId !== null) {
             $organizacaoId = $this->alcance->ator()->organizacaoId;
             $aberta = $this->cargos->ocupar($organizacaoId, $cargo->id, $pessoaId);
             $this->cargos->tornarMembro($organizacaoId, $ministerio->id, $pessoaId);
             // Cargo sem liderança não dá painel: o aviso abre a área do membro.
-            $this->avisar(TipoAviso::CargoAtribuido, $pessoaId, $aberta, $cargo->lideranca ? null : '/membro');
+            $this->aviso->enviar(TipoAviso::CargoAtribuido, $pessoaId, new Referencia('ocupacao_cargo', $aberta), $cargo->lideranca ? null : '/membro');
         }
 
         $this->auditar($cargo, $ministerio, $cargo->lideranca, $pessoaId);
@@ -71,15 +68,5 @@ final readonly class Ocupacao
                 'pessoa_nova_id' => $pessoaId === null ? null : $this->pessoas->uuid($pessoaId),
             ],
         );
-    }
-
-    /** Quem já não tem acesso ativo não recebe: não há área do membro para abrir. */
-    private function avisar(TipoAviso $tipo, int $pessoaId, string $ocupacaoUuid, ?string $destino): void
-    {
-        $acessoId = $this->acessos->ativoDaPessoa($pessoaId);
-        $contaId = $acessoId === null ? null : ($this->acessos->contasAtivas([$acessoId])[$acessoId] ?? null);
-        if ($contaId !== null) {
-            $this->avisos->registrar($tipo, [Destinatario::conta($contaId, $pessoaId, $destino)], new Referencia('ocupacao_cargo', $ocupacaoUuid));
-        }
     }
 }

@@ -15,5 +15,8 @@ interface ArquivosPrivados
     /** URL de leitura de curta duração; null quando o arquivo não existe. */
     public function urlDeLeitura(string $caminho): ?string;
 
+    /** Como `urlDeLeitura`, sem conferir se o arquivo existe: em lista, a conferência seria uma chamada ao bucket por item. */
+    public function urlSemConferir(string $caminho): string;
+
     public function existe(string $caminho): bool;
 }

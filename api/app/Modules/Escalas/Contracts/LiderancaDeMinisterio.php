@@ -12,7 +12,7 @@ interface LiderancaDeMinisterio
     /** Ocupa cargo com liderança no ministério ou no pai dele (RN-03). */
     public function lidera(int $ministerioId): bool;
 
-    /** Lidera ou, a partir da T-09, recebeu a delegação "criar escala". */
+    /** Lidera ou recebeu a delegação "criar escala" e continua membro do ministério ou do pai (RN-05). */
     public function podeMontar(int $ministerioId): bool;
 
     /** @return array<int, string> id → uuid */

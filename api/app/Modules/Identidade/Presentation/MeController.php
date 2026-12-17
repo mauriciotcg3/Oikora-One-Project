@@ -10,7 +10,8 @@ use Illuminate\Http\Response;
 final class MeController
 {
     /**
-     * Conta, organização ativa, organizações com acesso, capacidades do alcance, elevação e 2FA.
+     * Conta, organização ativa, organizações com acesso, capacidades do alcance, liderança de ministério,
+     * elevação e 2FA.
      */
     public function mostrar(Request $request, MinhaConta $minhaConta): JsonResponse
     {

@@ -3,6 +3,7 @@
 namespace App\Modules\Identidade\Application;
 
 use App\Modules\Autorizacao\Contracts\PapeisDaConta;
+use App\Modules\Escalas\Contracts\LiderancaDeMinisterio;
 use App\Modules\Identidade\Contracts\AcessosDaOrganizacao;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,7 @@ final readonly class MinhaConta
         private AcessosDaOrganizacao $acessos,
         private PapeisDaConta $papeis,
         private ExigenciaDeDoisFatores $exigencia,
+        private LiderancaDeMinisterio $lideranca,
     ) {}
 
     /** @return array<string, mixed> */
@@ -28,6 +30,9 @@ final readonly class MinhaConta
         $ativa = $this->organizacaoAtiva($organizacoes, $sessao);
 
         $perfil = $this->contas->perfil($contaId);
+        $alcance = $ativa === null
+            ? ['capacidades' => [], 'lideranca' => ['ministerios_liderados' => [], 'ministerios_que_monta' => []]]
+            : $this->naOrganizacao($contaId, $ativa->id);
 
         // Formato do bootstrap da sessão em `contrato-permissoes.md`: ids públicos (uuid) e `autorizacao`
         // sempre presente — sem ela, o front trata como falha de contrato, nunca como acesso total.
@@ -35,7 +40,8 @@ final readonly class MinhaConta
             'conta' => $perfil === null ? null : ['id' => $perfil['uuid'], ...array_diff_key($perfil, ['uuid' => true])],
             'organizacao_ativa' => $ativa === null ? null : ['id' => $ativa->uuid, 'nome' => $ativa->nome],
             'organizacoes' => array_map(static fn (OrganizacaoDaConta $o): array => ['id' => $o->uuid, 'nome' => $o->nome], $organizacoes),
-            'autorizacao' => ['capacidades' => $ativa === null ? [] : $this->capacidades($contaId, $ativa->id)],
+            'autorizacao' => ['capacidades' => $alcance['capacidades']],
+            'lideranca' => $alcance['lideranca'],
             'elevacao' => SessaoDoPainel::estadoDaElevacao($sessao),
             'dois_fatores' => [
                 'canal' => $this->contas->segundoFator($contaId)?->canal,
@@ -82,15 +88,28 @@ final readonly class MinhaConta
         return null;
     }
 
-    /** @return list<array{permissao: string, escopo_tipo: string, escopo_ids: list<string>}> */
-    private function capacidades(int $contaId, int $organizacaoId): array
+    /**
+     * Capacidades do painel e liderança de ministério (OIK-ADR-0019 §3), que dependem do contexto da organização.
+     *
+     * @return array{
+     *     capacidades: list<array{permissao: string, escopo_tipo: string, escopo_ids: list<string>}>,
+     *     lideranca: array{ministerios_liderados: list<string>, ministerios_que_monta: list<string>},
+     * }
+     */
+    private function naOrganizacao(int $contaId, int $organizacaoId): array
     {
         return DB::transaction(function () use ($contaId, $organizacaoId): array {
             DB::select("select set_config('app.organizacao_id', ?, true)", [(string) $organizacaoId]);
             DB::select("select set_config('app.conta_id', ?, true)", [(string) $contaId]);
             $acessoId = $this->acessos->ativoDaConta($contaId);
 
-            return $acessoId === null ? [] : $this->papeis->capacidades($organizacaoId, $acessoId);
+            return [
+                'capacidades' => $acessoId === null ? [] : $this->papeis->capacidades($organizacaoId, $acessoId),
+                'lideranca' => [
+                    'ministerios_liderados' => array_values($this->lideranca->ministeriosLiderados()),
+                    'ministerios_que_monta' => array_values($this->lideranca->ministeriosQuePodeMontar()),
+                ],
+            ];
         });
     }
 }

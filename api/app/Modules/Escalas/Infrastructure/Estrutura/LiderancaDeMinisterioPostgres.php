@@ -30,47 +30,80 @@ final readonly class LiderancaDeMinisterioPostgres implements LiderancaDeMiniste
 
     public function ministeriosLiderados(): array
     {
-        $pedido = $this->app->make(Request::class);
-        $guardado = $pedido->attributes->get(self::CHAVE);
-        if (is_array($guardado)) {
-            /** @var array<int, string> $guardado */
-            return $guardado;
-        }
-
-        $liderados = $this->consultar();
-        $pedido->attributes->set(self::CHAVE, $liderados);
-
-        return $liderados;
+        return $this->doPedido()['lidera'];
     }
 
     public function ministeriosQuePodeMontar(): array
     {
-        return $this->ministeriosLiderados();
+        return $this->doPedido()['monta'];
     }
 
-    /** @return array<int, string> */
+    /** @return array{lidera: array<int, string>, monta: array<int, string>} */
+    private function doPedido(): array
+    {
+        $pedido = $this->app->make(Request::class);
+        $guardado = $pedido->attributes->get(self::CHAVE);
+        if (is_array($guardado)) {
+            /** @var array{lidera: array<int, string>, monta: array<int, string>} $guardado */
+            return $guardado;
+        }
+
+        $alcance = $this->consultar();
+        $pedido->attributes->set(self::CHAVE, $alcance);
+
+        return $alcance;
+    }
+
+    /**
+     * Liderar vale para o ministério do cargo e os sub-ministérios; a delegação, só para o ministério dela e
+     * enquanto a Pessoa for membro dele ou do pai (RN-03, RN-05).
+     *
+     * @return array{lidera: array<int, string>, monta: array<int, string>}
+     */
     private function consultar(): array
     {
+        $alcance = ['lidera' => [], 'monta' => []];
         $membro = $this->membros->daSessao();
         if ($membro === null) {
-            return [];
+            return $alcance;
         }
 
-        /** @var list<object{id: int|string, uuid: string}> $ministerios */
+        /** @var list<object{id: int|string, uuid: string, lidera: bool}> $ministerios */
         $ministerios = DB::select(<<<'SQL'
-            select distinct m.id, m.uuid
-            from ocupacoes_cargo o
-            join cargos_ministerio c on c.organizacao_id = o.organizacao_id and c.id = o.cargo_id and c.lideranca
-            join ministerios m on m.organizacao_id = c.organizacao_id and c.ministerio_id in (m.id, m.ministerio_pai_id) and m.ativo
-            where o.organizacao_id = ? and o.pessoa_id = ? and o.ate is null
-            order by m.id
-        SQL, [$membro->organizacaoId, $membro->pessoaId]);
+            select id, uuid, bool_or(lidera) as lidera
+            from (
+                select m.id, m.uuid, true as lidera
+                from ocupacoes_cargo o
+                join cargos_ministerio c on c.organizacao_id = o.organizacao_id and c.id = o.cargo_id and c.lideranca
+                join ministerios m on m.organizacao_id = c.organizacao_id and c.ministerio_id in (m.id, m.ministerio_pai_id) and m.ativo
+                where o.organizacao_id = :organizacao and o.pessoa_id = :pessoa and o.ate is null
+                union all
+                select m.id, m.uuid, false
+                from delegacoes_escala d
+                join ministerios m on m.organizacao_id = d.organizacao_id and m.id = d.ministerio_id and m.ativo
+                where d.organizacao_id = :organizacao_delegacao and d.pessoa_id = :delegado and d.retirada_em is null
+                    and exists (
+                        select 1 from membros_ministerio mm
+                        where mm.organizacao_id = d.organizacao_id and mm.pessoa_id = d.pessoa_id and mm.ate is null
+                            and mm.ministerio_id in (m.id, m.ministerio_pai_id)
+                    )
+            ) alcance
+            group by id, uuid
+            order by id
+        SQL, [
+            'organizacao' => $membro->organizacaoId,
+            'pessoa' => $membro->pessoaId,
+            'organizacao_delegacao' => $membro->organizacaoId,
+            'delegado' => $membro->pessoaId,
+        ]);
 
-        $liderados = [];
         foreach ($ministerios as $ministerio) {
-            $liderados[(int) $ministerio->id] = $ministerio->uuid;
+            $alcance['monta'][(int) $ministerio->id] = $ministerio->uuid;
+            if ($ministerio->lidera) {
+                $alcance['lidera'][(int) $ministerio->id] = $ministerio->uuid;
+            }
         }
 
-        return $liderados;
+        return $alcance;
     }
 }

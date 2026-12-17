@@ -4,11 +4,13 @@ namespace App\Modules\Pessoas\Infrastructure;
 
 use App\Modules\Pessoas\Infrastructure\Escopos\PessoaEscopoAlcance;
 use App\Shared\Cifra\CampoSensivel;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use LogicException;
 
 /**
+ * @property CarbonImmutable|null $nascimento
  * @property string $nome
  * @property string $nome_busca
  * @property string|null $cpf
