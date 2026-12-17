@@ -60,7 +60,7 @@ As ondas seguem as dependências; dentro de uma onda as tasks não compartilham 
 - **Onda:** W2
 - **Depende de:** T-01, T-02, T-03
 - **Arquivos de saída:** `api/app/Modules/Identidade/Application/Vinculos/`, `api/app/Modules/Identidade/Presentation/PedidosVinculoController.php`, `api/app/Modules/Identidade/Presentation/rotas-conta.php`, `api/app/Modules/Identidade/Presentation/rotas-painel.php`, `api/app/Modules/Identidade/Infrastructure/PedidosVinculoPostgres.php`, `api/app/Modules/Identidade/Infrastructure/Database/Migrations/2026_12_08_000500_criar_pedidos_vinculo.php`, `api/app/Modules/Organizacao/Contracts/IgrejasPublicas.php`, `api/app/Modules/Organizacao/Infrastructure/IgrejasPublicasPostgres.php`, `api/app/Modules/Organizacao/OrganizacaoServiceProvider.php`, `api/tests/Feature/Identidade/PedidoVinculoTest.php`, `api/tests/Rls/PedidosVinculoRlsTest.php`
-- **Status:** Pendente
+- **Status:** Codificada em W2 — busca pública de igrejas, pedido pela conta e decisão no painel; `composer gate` verde em 15/12/2026
 - **Detalhe:** [tasks/T-05.md](tasks/T-05.md)
 
 ## T-06 — Programação: cultos, feriados, dias sem culto e agenda (API)
@@ -68,7 +68,7 @@ As ondas seguem as dependências; dentro de uma onda as tasks não compartilham 
 - **Onda:** W2
 - **Depende de:** T-02, T-03, T-04
 - **Arquivos de saída:** `api/app/Modules/Programacao/Domain/`, `api/app/Modules/Programacao/Application/Cultos/`, `api/app/Modules/Programacao/Application/DiasBloqueados/`, `api/app/Modules/Programacao/Contracts/Cultos.php`, `api/app/Modules/Programacao/Contracts/Eventos/`, `api/app/Modules/Programacao/Infrastructure/CultosPostgres.php`, `api/app/Modules/Programacao/Infrastructure/DiasBloqueadosPostgres.php`, `api/app/Modules/Programacao/Infrastructure/Database/Migrations/2026_12_08_000600_criar_cultos_e_dias_bloqueados.php`, `api/app/Modules/Programacao/Presentation/rotas-painel-cultos.php`, `api/app/Modules/Programacao/Presentation/CultosController.php`, `api/tests/Feature/Programacao/CultosTest.php`, `api/tests/Unit/Programacao/FeriadosTest.php`, `api/tests/Rls/ProgramacaoRlsTest.php`
-- **Status:** Pendente
+- **Status:** Codificada em W2 — cultos, dias sem culto, feriados e agenda; Contract `Cultos` e eventos; `composer gate` verde em 15/12/2026
 - **Detalhe:** [tasks/T-06.md](tasks/T-06.md)
 
 ## T-07 — Escalas: ministérios, hierarquia, cargos, ocupação e Contract de liderança
@@ -76,7 +76,7 @@ As ondas seguem as dependências; dentro de uma onda as tasks não compartilham 
 - **Onda:** W2
 - **Depende de:** T-01, T-02, T-03, T-04
 - **Arquivos de saída:** `api/app/Modules/Escalas/Domain/Estrutura/`, `api/app/Modules/Escalas/Application/Estrutura/Ministerios/`, `api/app/Modules/Escalas/Application/Estrutura/Cargos/`, `api/app/Modules/Escalas/Application/Estrutura/ExcluirMinisterio.php`, `api/app/Modules/Escalas/Contracts/LiderancaDeMinisterio.php`, `api/app/Modules/Escalas/Infrastructure/Estrutura/LiderancaDeMinisterioPostgres.php`, `api/app/Modules/Escalas/Infrastructure/Estrutura/MinisteriosPostgres.php`, `api/app/Modules/Escalas/Infrastructure/Estrutura/CargosPostgres.php`, `api/app/Modules/Escalas/Infrastructure/Database/Migrations/2026_12_08_000700_criar_ministerios_cargos_e_membros.php`, `api/app/Modules/Escalas/Presentation/Estrutura/rotas-painel-ministerios.php`, `api/app/Modules/Escalas/Presentation/Estrutura/MinisteriosController.php`, `api/app/Modules/Escalas/Presentation/Estrutura/CargosController.php`, `api/app/Modules/Escalas/Presentation/AutorizarLideranca.php`, `api/tests/Feature/Escalas/MinisteriosTest.php`, `api/tests/Feature/Escalas/LiderancaTest.php`, `api/tests/Rls/EscalasEstruturaRlsTest.php`
-- **Status:** Pendente
+- **Status:** Codificada em W2 — ministérios, cargos e ocupantes; Contract `LiderancaDeMinisterio` e `AutorizarLideranca`; `composer gate` verde em 15/12/2026
 - **Detalhe:** [tasks/T-07.md](tasks/T-07.md)
 
 ## T-08 — Programação fixa e geração mensal de cultos

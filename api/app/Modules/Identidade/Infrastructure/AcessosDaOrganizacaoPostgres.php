@@ -93,6 +93,11 @@ final class AcessosDaOrganizacaoPostgres implements AcessosDaOrganizacao
 
     public function revogarDaPessoa(int $pessoaId): ?int
     {
+        // O pedido de vínculo guarda o que a pessoa informou: sai junto com a ficha.
+        DB::table('pedidos_vinculo')
+            ->whereIn('acesso_id', DB::table('acessos')->where('pessoa_id', $pessoaId)->select('id'))
+            ->update(['nome' => 'Pessoa removida', 'nascimento' => null, 'mensagem' => null, 'updated_at' => now()]);
+
         $id = $this->ativoDaPessoa($pessoaId);
         if ($id !== null) {
             DB::table('acessos')->where('id', $id)->update(['estado' => 'revogado', 'revogado_em' => now(), 'updated_at' => now()]);

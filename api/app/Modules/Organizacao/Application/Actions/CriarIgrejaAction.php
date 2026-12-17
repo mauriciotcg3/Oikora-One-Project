@@ -20,15 +20,16 @@ final readonly class CriarIgrejaAction
         private CadastroDaOrganizacao $cadastro,
     ) {}
 
-    public function executar(string $nome, ?int $regionalId): Resultado
+    public function executar(string $nome, ?int $regionalId, ?string $cidade = null): Resultado
     {
         if ($negada = $this->governanca->negada(Permissao::IgrejasGerir)) {
             return $negada;
         }
 
-        $igreja = $this->cadastro->criarIgreja($this->governanca->organizacaoId(), $nome, $regionalId);
+        $igreja = $this->cadastro->criarIgreja($this->governanca->organizacaoId(), $nome, $regionalId, $cidade);
         $this->governanca->auditar(
-            EventoAuditoria::IgrejaCriada, 'igreja', $igreja['uuid'], ['nome', 'regional_id'],
+            EventoAuditoria::IgrejaCriada, 'igreja', $igreja['uuid'],
+            $cidade === null ? ['nome', 'regional_id'] : ['nome', 'regional_id', 'cidade'],
             ['regional_id' => $regionalId], $igreja['id'],
         );
 

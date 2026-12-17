@@ -49,7 +49,7 @@ final class CadastroDaOrganizacaoEloquent implements CadastroDaOrganizacao
         return $igreja === null ? null : $this->igrejaComoArray($igreja);
     }
 
-    public function criarIgreja(int $organizacaoId, string $nome, ?int $regionalId): array
+    public function criarIgreja(int $organizacaoId, string $nome, ?int $regionalId, ?string $cidade = null): array
     {
         $igreja = new Igreja;
         $igreja->forceFill([
@@ -57,6 +57,7 @@ final class CadastroDaOrganizacaoEloquent implements CadastroDaOrganizacao
             'organizacao_id' => $organizacaoId,
             'nome' => $nome,
             'regional_id' => $regionalId,
+            'cidade' => $cidade,
         ])->save();
 
         return $this->igrejaComoArray($igreja);
@@ -77,6 +78,7 @@ final class CadastroDaOrganizacaoEloquent implements CadastroDaOrganizacao
             'uuid' => (string) $igreja->getAttribute('uuid'),
             'nome' => (string) $igreja->getAttribute('nome'),
             'regional_id' => $regional === null ? null : (int) $regional,
+            'cidade' => self::texto($igreja->getAttribute('cidade')),
         ];
     }
 

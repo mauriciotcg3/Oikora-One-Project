@@ -1,6 +1,6 @@
 # Módulo: Identidade
 
-**Última atualização:** 2026-12-10
+**Última atualização:** 2026-12-15
 **Arquivos principais:** `api/app/Modules/Identidade/**`, `api/config/oikora.php`, `api/config/fortify.php`, `api/database/migrations/2026_11_07_000003_create_identidade_tables.php`, `api/database/migrations/2026_11_07_000004_add_codigo_cifrado_to_codigos_verificacao.php`, `api/database/migrations/2026_11_20_000003_create_convites_table.php`
 
 ## Visão geral
@@ -38,6 +38,9 @@ Cuida da conta global da pessoa e da entrada no sistema. Hoje faz o login por e-
 | — | A organização ativa fica na sessão e é revalidada a cada requisição contra os acessos ativos. Com um único acesso, é escolhida sozinha; com mais de um, a pessoa escolhe por `PUT /me/organizacao-ativa`. Acesso revogado depois do login: a próxima requisição responde 403 `acesso_revogado`, sem gravar contexto. | `Infrastructure/ResolvedorOrganizacaoSessao.php`, `Application/MinhaConta.php` | OIK-ADR-0003 §12; CA-09 |
 | — | Rotas `/api/v1/painel/*` exigem elevação viva: expira com 2h sem uso ou 12h no total (`elevacao_necessaria`). O login com `entrada: painel` já abre a elevação (senha + 2FA quando a conta o tem). A elevação regenera o id da sessão. | `Presentation/ElevacaoPainel.php`, `Presentation/ElevacaoNoLogin.php`, `Application/SessaoDoPainel.php` | OIK-ADR-0003 §9; U-32 |
 | RN-07 (OIK-SPEC-0006) | Rotas `/api/v1/membro/*` (grupo `membro`) exigem sessão e acesso ativo na organização ativa, conferido a cada pedido, sem papel nem elevação. Sem acesso: 403 `sem_acesso_membro`. Acesso revogado na organização ativa nega o pedido, mesmo que a conta tenha acesso em outra; o seguinte escolhe de novo. | `Presentation/AtorMembro.php`; `IdentidadeServiceProvider.php` | OIK-SPEC-0006 T-01; OIK-ADR-0019 §2 |
+| — | Pedido de vínculo: a conta escolhe a igreja, e a organização vem dela, nunca de parâmetro. Há um pedido pendente por conta e organização (`pedido_pendente`), e quem já tem acesso não pede (`ja_vinculado`). Até a decisão, a conta continua sem acesso. | `Application/Vinculos/PedirVinculo.php`; índice `pedidos_vinculo_pendente_unico` | OIK-ADR-0003 §6; OIK-SPEC-0006 T-05 |
+| — | Com `vinculos.decidir` na igreja do pedido, a secretaria liga a uma Pessoa da mesma igreja, cria a Pessoa ou recusa com motivo. Pedido de outra igreja é 404. A sugestão de Pessoas parecidas só ajuda a procurar: nada é ligado sozinho. | `Application/Vinculos/DecisaoDoPedido.php` e as três Actions | OIK-ADR-0003 §6; BR-002; OIK-SPEC-0006 T-05 |
+| — | Aprovar cria o acesso sem papel (`origem = pedido_vinculo`) e só leva para a ficha o contato verificado da conta. Toda decisão avisa a pessoa (`servico.vinculo_decidido`) e é auditada (`membro.vinculo_aprovado`, `membro.vinculo_recusado`). | `Application/Vinculos/DecisaoDoPedido.php`; `CriarPessoaDoPedidoAction.php` | OIK-ADR-0003 §6; OIK-SPEC-0006 T-05 |
 
 ## Interfaces / contratos expostos
 | Rota | Respostas |
@@ -64,9 +67,15 @@ Cuida da conta global da pessoa e da entrada no sistema. Hoje faz o login por e-
 | `GET /api/v1/convites/{token}` | 200 com `organizacao.nome`, `pessoa.nome`, `papel.nome` e `expira_em`; 404 `convite_invalido` |
 | `POST /api/v1/convites/{token}/aceitar` (sem sessão: `senha` e `senha_confirmation`) | 201 com `acesso`, `conta_nova` e `organizacao`; 409 `entre_para_aceitar`, `conta_ja_tem_acesso` ou `pessoa_ja_tem_acesso`; 422 `convite_invalido` ou senha inválida; 429 |
 | `GET /api/v1/membro/sessao` | 200 com `pessoa.id` e `organizacao.id` (ids públicos); 401; 403 `sem_acesso_membro` ou `organizacao_nao_escolhida`; 409 `organizacao_trocada` |
+| `GET /api/v1/conta/pedidos-vinculo` | 200 com os 20 pedidos mais novos da conta, em todas as organizações: `id`, `igreja`, `estado`, `motivo`, `pedido_em`, `decidido_em` |
+| `POST /api/v1/conta/pedidos-vinculo` (`igreja`, `nome`, `nascimento`, `mensagem`) | 201 com `id`, `igreja` e `estado`; 409 `ja_vinculado` ou `pedido_pendente`; 422 (`igreja_inexistente`); 429 |
+| `GET /api/v1/painel/pedidos-vinculo` (`pagina`, `por_pagina`) | 200 com os pendentes das igrejas do alcance, contatos da conta, `sugestoes` e `acoes`; 403 |
+| `POST /api/v1/painel/pedidos-vinculo/{id}/ligar` (`pessoa`), `/criar`, `/recusar` (`motivo`) | 200 com `estado` e `pessoa`; 403; 404 `pedido_inexistente`; 409 `pedido_ja_decidido`, `conta_ja_tem_acesso`, `pessoa_ja_tem_conta` ou `vinculo_em_conflito`; 422 `pessoa_inexistente` |
 | Rotas `/api/v1/painel/*` | 403 `elevacao_necessaria`, `organizacao_nao_escolhida`, `acesso_revogado`, `acesso_inexistente` ou `sem_atribuicao`; 409 `organizacao_trocada` quando `X-Organizacao-Esperada` diverge |
 
 Funções do banco para uso antes do contexto: `identidade_localizar_conta(texto)`, `identidade_identificador_em_uso(texto)`, `identidade_acessos_ativos_da_conta(conta)` (organizações com acesso ativo), `identidade_organizacao_do_convite(hash)` e `identidade_criar_conta(email, celular, hash da senha)` (só o aceite usa). Autorização publica `autorizacao_conta_tem_papel_sistema(conta, sistema)` para a RN-16.
+
+Duas vias estreitas do pedido de vínculo: `identidade_pedidos_de_vinculo_da_conta(conta)`, sem contexto, e `identidade_contatos_de_quem_pediu(contas)`, que mostra à organização em contexto o contato de quem tem pedido pendente ou decidido há menos de 7 dias (prazo para o aviso sair).
 
 Contract publicado para a área do membro e Escalas: `Contracts/AcessoDeMembro`, com `daSessao()` (`MembroDaSessao`: organização, conta, acesso e Pessoa; null nega) e `pessoaTemAcessoAtivo(pessoaId)`, sempre sob a RLS da organização em contexto.
 
@@ -74,6 +83,7 @@ Contract publicado para Avisos: `Contracts/CodigosDeIdentidade` (`emitir`, `para
 
 ## Dependências
 - **Depende de:** `Shared/Tenancy`, `Shared/Observabilidade`, Laravel Fortify, `giggsey/libphonenumber-for-php`, Contract `EnvioCodigo` de Avisos; Contracts `Avisos` (convite), `ContatosDaPessoa::paraConvite` (Pessoas) e `ConcessaoDeAcesso` (Autorização: anti-escalada, atribuição no aceite, trava do último Administrador).
+- **Pedido de vínculo:** Contracts `IgrejasPublicas` e `CatalogoIgrejas` (Organização) e `PessoasParaVinculo` (Pessoas).
 - **É usado por:** feature `web/src/features/Identidade`; módulo Avisos, pelo Contract `CodigosDeIdentidade`.
 
 ## Decisões arquiteturais relevantes
@@ -87,6 +97,7 @@ Contract publicado para Avisos: `Contracts/CodigosDeIdentidade` (`emitir`, `para
 - **Eventos logados** em `eventos_autenticacao`, com identificador e IP em HMAC: `auth.login.sucesso`, `auth.login.falha`, `auth.login.limite`, `auth.login.conta_bloqueada`, `auth.login.dois_fatores_pendente`, `auth.2fa.sucesso`, `auth.2fa.falha`, `auth.2fa.limite`, `auth.senha.recuperacao_pedida`, `auth.senha.recuperacao_limite`, `auth.senha.redefinida`, `auth.senha.trocada`, `auth.2fa.ativado`, `auth.2fa.desativado`, `auth.contato.verificado`, `auth.login.canal_indisponivel`, `auth.elevacao`, `auth.elevacao.falha`, `auth.elevacao.sem_dois_fatores`. O canal de `auth.2fa.sucesso` pode ser `recuperacao`.
 - **Auditoria:** `auth.elevacao` também vai para a auditoria da organização ativa, com `via` (`login` ou `dialogo`) e `segundo_fator`. No login de quem tem mais de uma organização, a elevação fica só em `eventos_autenticacao`, porque ainda não há organização escolhida.
 - **Área do membro:** `membro.requisicao` (rota e status) e `membro.acesso_negado` (motivo), com `cliente` (`membro@<build>`, do `X-Cliente`) e sem dado pessoal.
+- **Pedido de vínculo:** `membro.vinculo_pedido`, `membro.vinculo_aprovado` e `membro.vinculo_recusado`, com o uuid do pedido e sem dado pessoal. A lista do painel registra `membro.vinculo_sugestoes`, com `count` (pedidos na página) e `duration_ms` da busca de Pessoas parecidas: é por ela que se acompanha o custo da semelhança de nomes (PERF-002).
 - **Métricas expostas:** nenhuma ainda (T-06).
 - **Erros comuns:** todo erro traz `request_id` no corpo e `X-Request-Id` no cabeçalho, que aparece também no evento. 419 é token CSRF ausente ou vencido.
 
@@ -105,10 +116,14 @@ Contract publicado para Avisos: `Contracts/CodigosDeIdentidade` (`emitir`, `para
 - ⚠️ O link do convite (com o token) fica em `avisos.destino` até o envio, porque a caixa de saída é assíncrona e reenvia pelo próximo canal; no próprio convite só fica o hash. A tabela está sob RLS e o token vale 72h e uma vez.
 - ⚠️ O aceite sem sessão não verifica o contato nem abre sessão: a pessoa entra depois pelo login normal.
 - ⚠️ `GET /painel/acessos` (lista de acessos e convites) ainda não existe; fica para a T-40 (telas).
+- ⚠️ Não há rota para criar conta sem convite: quem ainda não tem conta não chega ao pedido de vínculo. A T-11 (tela "criar conta") depende disso.
+- ⚠️ O pedido recusado guarda nome, nascimento e mensagem sem prazo definido. Se a Pessoa ligada for removida (LGPD), os dados do pedido dela são apagados.
 
 ## Changelog
 | Data | Mudança | Origem (task/spec/adr) |
 |---|---|---|
+| 2026-12-17 | Correção de revisão: as sugestões da fila de pedidos saem de uma consulta por página, com a duração em `membro.vinculo_sugestoes`. | OIK-SPEC-0006 T-05; PERF-002 |
+| 2026-12-15 | Pedido de vínculo à igreja: pedir e acompanhar pela conta; listar, ligar, criar Pessoa e recusar no painel. | OIK-SPEC-0006 T-05 |
 | 2026-12-10 | Base da área do membro: grupo `membro`, `AtorMembro`, `GET /membro/sessao` e Contract `AcessoDeMembro`. | OIK-SPEC-0006 T-01 |
 | 2026-11-23 | `GET /painel/acessos` (acessos, papéis e convites válidos, com `acessos.gerir` na organização); Contract `ConviteDoProvisionamento` (convite sem emissor); `AcessosDaOrganizacao::ativoDaPessoa|religarPessoa|revogarDaPessoa|pessoaTeveAcesso`. Telas de cadastro do 2FA, aceite de convite e seletor de organização. | OIK-SPEC-0001 T-23, T-32, T-35, T-38, T-40 |
 | 2026-11-20 | Convite ao painel (emitir, ler, aceitar com ou sem conta, revogar, expirar) e revogação de acesso com a trava do último Administrador. | OIK-SPEC-0001 T-22 |

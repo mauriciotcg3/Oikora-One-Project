@@ -55,7 +55,12 @@ interface AcessosDaOrganizacao
      */
     public function religarPessoa(int $acessoId, int $pessoaId): void;
 
-    /** Revoga o acesso ativo da Pessoa (removedor LGPD, OIK-ADR-0005 §8). @return int|null o acesso revogado */
+    /**
+     * Revoga o acesso ativo da Pessoa e apaga os dados pessoais do pedido de vínculo dela (removedor LGPD,
+     * OIK-ADR-0005 §8).
+     *
+     * @return int|null o acesso revogado
+     */
     public function revogarDaPessoa(int $pessoaId): ?int;
 
     /** A Pessoa já teve acesso (ativo ou revogado) nesta organização. */

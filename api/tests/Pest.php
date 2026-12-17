@@ -387,3 +387,27 @@ function garantirParticaoDaAuditoria(Carbon $quando): void
         '--meses' => 1,
     ]);
 }
+
+/** @param  array<string, mixed>  $dados */
+function criarMinisterio(int $organizacaoId, int $igrejaId, string $nome, array $dados = []): int
+{
+    return inserirComoDono('ministerios', ['organizacao_id' => $organizacaoId, 'igreja_id' => $igrejaId, 'nome' => $nome, ...$dados]);
+}
+
+/** Cria o cargo e, com `$pessoaId`, a ocupação vigente. */
+function criarCargo(int $organizacaoId, int $ministerioId, string $nome = 'Líder', bool $lideranca = true, ?int $pessoaId = null): int
+{
+    $cargoId = inserirComoDono('cargos_ministerio', [
+        'organizacao_id' => $organizacaoId, 'ministerio_id' => $ministerioId, 'nome' => $nome, 'lideranca' => $lideranca,
+    ]);
+    if ($pessoaId !== null) {
+        inserirComoDono('ocupacoes_cargo', ['organizacao_id' => $organizacaoId, 'cargo_id' => $cargoId, 'pessoa_id' => $pessoaId, 'desde' => now()]);
+    }
+
+    return $cargoId;
+}
+
+function criarMembroDoMinisterio(int $organizacaoId, int $ministerioId, int $pessoaId): int
+{
+    return inserirComoDono('membros_ministerio', ['organizacao_id' => $organizacaoId, 'ministerio_id' => $ministerioId, 'pessoa_id' => $pessoaId, 'desde' => now()]);
+}

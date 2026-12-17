@@ -139,7 +139,7 @@ Registradas pelo provider (§1), distribuídas por organização com contexto de
 
 ## 7. Estratégia de migração
 
-Não há migração de dados (U-03). Migrations só criam tabelas novas (inclusive `pedidos_vinculo` na Identidade, já prevista no ADR-0003 §2) e não alteram colunas de tabelas existentes. Rollback: as migrations novas têm `down`; desligar as rotas por feature flag não é necessário porque nada existente muda de comportamento.
+Não há migração de dados (U-03). Migrations só criam tabelas novas (inclusive `pedidos_vinculo` na Identidade, já prevista no ADR-0003 §2) e não alteram colunas de tabelas existentes, com uma exceção: `igrejas` ganha `cidade`, opcional, para a busca do pedido de vínculo separar igrejas de mesmo nome (T-05; aprovada pelo usuário em 15/12/2026). Rollback: as migrations novas têm `down`; desligar as rotas por feature flag não é necessário porque nada existente muda de comportamento.
 
 ## 8. Avaliação nos 5 pilares do projeto
 

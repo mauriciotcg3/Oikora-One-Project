@@ -21,6 +21,7 @@ use App\Modules\Pessoas\Application\Mesclagem\Mesclagens;
 use App\Modules\Pessoas\Application\Transferencias\Transferencias;
 use App\Modules\Pessoas\Contracts\ContatosDaPessoa;
 use App\Modules\Pessoas\Contracts\PessoasDoProvisionamento;
+use App\Modules\Pessoas\Contracts\PessoasParaVinculo;
 use App\Modules\Pessoas\Infrastructure\CadastroDePessoasEloquent;
 use App\Modules\Pessoas\Infrastructure\Configuracao\CamposObrigatoriosPostgres;
 use App\Modules\Pessoas\Infrastructure\Configuracao\ListasDeValoresPostgres;
@@ -38,6 +39,7 @@ use App\Modules\Pessoas\Infrastructure\Exportacoes\DadosDeExportacaoPostgres;
 use App\Modules\Pessoas\Infrastructure\LixeiraPostgres;
 use App\Modules\Pessoas\Infrastructure\MesclagensPostgres;
 use App\Modules\Pessoas\Infrastructure\PessoasDoProvisionamentoEloquent;
+use App\Modules\Pessoas\Infrastructure\PessoasParaVinculoEloquent;
 use App\Modules\Pessoas\Infrastructure\RegistrosDaFichaPostgres;
 use App\Modules\Pessoas\Infrastructure\RemovedorPessoas;
 use App\Modules\Pessoas\Infrastructure\TransferenciasPostgres;
@@ -51,6 +53,7 @@ class PessoasServiceProvider extends ServiceProvider
     {
         $this->app->bind(BuscaDenominacao::class, BuscaDenominacaoPostgres::class);
         $this->app->bind(PessoasDoProvisionamento::class, PessoasDoProvisionamentoEloquent::class);
+        $this->app->bind(PessoasParaVinculo::class, PessoasParaVinculoEloquent::class);
         $this->app->bind(Fichas::class, FichasEloquent::class);
         $this->app->bind(ListaDePessoas::class, ListaDePessoasPostgres::class);
         $this->app->bind(ResumoOperacionalPessoas::class, ResumoOperacionalPessoasPostgres::class);
